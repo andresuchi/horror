@@ -45,17 +45,20 @@ let aor, lowT = 0, hands, composer, bloom, fin, resScale = weak ? 0.8 : 1, W, mo
 const zoneOf = (z) => (z < 45 ? 0 : z < 76 ? 1 : z < 102 ? 2 : 3);
 // Oclusión ambiental + reflejos en suelo mojado y agua, a partir de la profundidad
 const AOR = { uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, tR: { value: null }, tN: { value: null }, pi: { value: new THREE.Matrix4() }, pm: { value: new THREE.Matrix4() }, cw: { value: new THREE.Matrix4() }, vi: { value: new THREE.Matrix4() }, px: { value: new THREE.Vector2() }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse,tDepth,tR,tN;uniform mat4 pi,pm,cw,vi;uniform vec2 px;uniform float t;
+  fragmentShader: `#define NA ${weak ? 9 : 14}
+  #define NR ${weak ? 17 : 26}
+  #define RK ${weak ? '1.28' : '1.17'}
+  varying vec2 u;uniform sampler2D tDiffuse,tDepth,tR,tN;uniform mat4 pi,pm,cw,vi;uniform vec2 px;uniform float t;
   vec3 vp(vec2 q){vec4 p=pi*vec4(q*2.-1.,texture2D(tDepth,q).r*2.-1.,1.);return p.xyz/p.w;}
   float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   void main(){vec3 c=texture2D(tDiffuse,u).rgb,p=vp(u);float z=-p.z;if(z>45.||z<.5){gl_FragColor=vec4(c,1.);return;}
   vec3 r=vp(u+vec2(px.x,0.)),l=vp(u-vec2(px.x,0.)),a=vp(u+vec2(0.,px.y)),b=vp(u-vec2(0.,px.y));vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l,dy=abs(a.z-p.z)<abs(p.z-b.z)?a-p:p-b;vec3 n=normalize(cross(dx,dy));
   float j=ign(gl_FragCoord.xy),R=.42,o=0.;vec2 sc=vec2(pm[0][0],pm[1][1])*R/z*.5;
-  for(int i=0;i<14;i++){float k=(float(i)+j)/14.,f=float(i)*2.39996+j*6.2832;vec3 q=vp(u+vec2(cos(f),sin(f))*k*sc)-p;float d=length(q);o+=max(0.,dot(n,q/max(d,1e-4))-.12)*(1.-smoothstep(0.,R*1.6,d));}
-  c*=1.-min(.82,o/14.*2.9);
+  for(int i=0;i<NA;i++){float k=(float(i)+j)/float(NA),f=float(i)*2.39996+j*6.2832;vec3 q=vp(u+vec2(cos(f),sin(f))*k*sc)-p;float d=length(q);o+=max(0.,dot(n,q/max(d,1e-4))-.12)*(1.-smoothstep(0.,R*1.6,d));}
+  c*=1.-min(.82,o/float(NA)*2.9);
   vec3 w=(cw*vec4(p,1.)).xyz,wn=normalize(mat3(cw)*n);if(wn.y>.9&&w.y<.09){bool wat=w.z>45.&&w.z<76.;float rg=wat?.05:texture2D(tR,vec2(w.x,-w.z)/3.).g;float g=w.z>76.?.16:wat?.75:(1.-smoothstep(.06,.42,rg))*.85;
     if(g>.02){vec3 tn=wat?texture2D(tN,w.xz/2.2+vec2(t*.02,t*.013)).xyz*2.-1.:vec3(0.);vec3 m=normalize(mat3(vi)*normalize(vec3(tn.x*.09,1.,tn.y*.09)));vec3 v=normalize(p),d=reflect(v,m);float fr=.06+.94*pow(1.-max(0.,dot(-v,m)),4.);float s=.12+j*.12;vec3 h=vec3(0.);float ok=0.;
-      for(int i=0;i<26;i++){vec3 q=p+d*s;vec4 e=pm*vec4(q,1.);if(e.w<=0.)break;vec2 f=e.xy/e.w*.5+.5;if(f.x<0.||f.x>1.||f.y<0.||f.y>1.)break;float dz=vp(f).z-q.z;if(dz>0.&&dz<.25+s*.22){vec2 ed=smoothstep(vec2(0.),vec2(.12),f)*(1.-smoothstep(vec2(.88),vec2(1.),f));h=texture2D(tDiffuse,f).rgb;ok=ed.x*ed.y;break;}s*=1.17;}
+      for(int i=0;i<NR;i++){vec3 q=p+d*s;vec4 e=pm*vec4(q,1.);if(e.w<=0.)break;vec2 f=e.xy/e.w*.5+.5;if(f.x<0.||f.x>1.||f.y<0.||f.y>1.)break;float dz=vp(f).z-q.z;if(dz>0.&&dz<.25+s*(RK-.95)){vec2 ed=smoothstep(vec2(0.),vec2(.12),f)*(1.-smoothstep(vec2(.88),vec2(1.),f));h=texture2D(tDiffuse,f).rgb;ok=ed.x*ed.y;break;}s*=RK;}
       c=mix(c,h,ok*g*min(1.,fr*1.5+.1));}}
   gl_FragColor=vec4(c,1.);}` };
 const FIN = { uniforms: { tDiffuse: { value: null }, t: { value: 0 }, fear: { value: 0 }, dark: { value: 0 }, hit: { value: 0 }, hid: { value: 0 }, lid: { value: 0 }, as: { value: 1 }, px: { value: new THREE.Vector2(0.001, 0.001) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -561,7 +564,7 @@ function scareStep(dt, U) {
   if (L.scare <= 0) { ghost.visible = false; scareL.intensity = 0; U.hit.value = 0; document.body.classList.remove('scare'); if (S.mode === 'play') L.wakeD = 1; }
 }
 // ---------- cuadro
-let T0 = 0, tm = 0, mt = 0, mLast = 0, ema = 16, resT = 0, cpuE = 4, capT = 0; const tcol = new THREE.Color(), qd = new THREE.Vector3(0, 0, -1), dq = new THREE.Quaternion(), tq = new THREE.Quaternion();
+let T0 = 0, tm = 0, mt = 0, mLast = 0, ema = 16, resT = 0, cpuE = 4, capT = 0, upT = 0, upN = 0; const tcol = new THREE.Color(), qd = new THREE.Vector3(0, 0, -1), dq = new THREE.Quaternion(), tq = new THREE.Quaternion();
 function sim(dt) { if (S.mode === 'play') { if (S.host && !S.hm && [...S.ps.values()].some((p) => !home(p.z))) S.t += dt; local(dt); if (S.host) hostSim(dt); } netTick(dt); }
 function lampsUpdate(dt, cx, cz, N = lampL.length) {
   const near = [], zn = zoneOf(cz); W.lamps.forEach((l, i) => {
@@ -577,7 +580,7 @@ function frame(now) {
   // si la gráfica no llega, baja la resolución lo justo (y solo si el freno es la gráfica); la calidad es lo último que toca
   if (raw < 0.5) {
     ema += (raw * 1000 - ema) * 0.07; resT += raw; capT = Math.max(0, capT - raw); if (resT > 1.2) {
-      resT = 0; const o = resScale, busy = cpuE < ema * 0.62, low = weak ? 0.5 : 0.6; if (ema > 20.5 && busy) { if (resScale <= low + 0.005) { if (ema > 30 && qNow > 0 && ++lowT > 3) { qNow--; resScale = weak ? 0.65 : 0.8; lowT = 0; setupGfx(); } } else { resScale = Math.max(low, resScale * clamp(Math.sqrt(16 / ema), 0.72, 0.94)); capT = 25; } } else { lowT = 0; if (ema < 17.4 && !capT) resScale = Math.min(1, resScale * 1.05); }
+      resT = 0; const o = resScale, busy = cpuE < ema * 0.62, low = weak ? 0.5 : 0.6; if (ema > 20.5 && busy) { if (resScale <= low + 0.005) { if (ema > 30 && qNow > 0 && ++lowT > 3) { qNow--; resScale = weak ? 0.65 : 0.8; lowT = 0; setupGfx(); } } else { resScale = Math.max(low, resScale * clamp(Math.sqrt(16 / ema), 0.72, 0.94)); capT = 25; } } else { lowT = 0; if (ema < 17.4 && !capT) { resScale = Math.min(1, resScale * 1.05); if (resScale === 1 && qNow < cfg.q && upN < 2 && ++upT > 12) { upT = 0; upN++; qNow++; resScale = weak ? 0.8 : 0.9; setupGfx(); } } }
       if (Math.abs(o - resScale) > 0.005) resize();
     }
   }
@@ -626,7 +629,10 @@ function menuScene() { for (const d of W.doors) setDoor(d, false, true); for (co
   try {
     await say('Levantando el hospital…'); const T = makeTextures(cfg.q >= 2, weak ? 4 : 8); await new Promise((r) => setTimeout(r, 60)); W = buildWorld(scene, T); W.T = T; noteG = new THREE.Group(); { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: paperTex(), emissive: 0x2a2618, side: THREE.DoubleSide })); m.position.y = 0.008; noteG.add(m); }
     for (const s of W.spots) { const i = W.near(s.x, s.z); s.ok = i >= 0 && Math.hypot((i % 108) * 0.5 + 0.25 - s.x, Math.floor(i / 108) * 0.5 + 0.25 - s.z) < 1.55; }
-    await say('Despertándola…'); monster = makeMonster(T); ghost = makeMonster(T); hands = makeHands(T); cam.add(hands); hands.visible = false; torch = hands.userData.L.clone(); torch.children.slice(0, 1).forEach((o) => torch.remove(o)); torch.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); torch.position.set(33, 1.185, 38.3); torch.rotation.set(0, 1.16, 0); torch.scale.setScalar(1); { const l = new THREE.Mesh(new THREE.CircleGeometry(0.031, 24).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0xfff0c8 })); l.position.z = -0.1675; torch.add(l); } scene.add(torch); cat = makeCat(T); cat.visible = false; scene.add(cat); scene.add(monster, ghost); monster.visible = false; dust = makeDust(); setupGfx(); await say('Revelando fotografías…'); await T.ready; await say('Encendiendo las luces…'); try { await renderer.compileAsync(scene, cam); } catch {} performance.mark('carga menú'); bind(); S.mode = 'menu'; show('menu'); menuScene();
+    await say('Despertándola…'); monster = makeMonster(T); ghost = makeMonster(T); hands = makeHands(T); cam.add(hands); hands.visible = false; torch = hands.userData.L.clone(); torch.children.slice(0, 1).forEach((o) => torch.remove(o)); torch.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); torch.position.set(33, 1.185, 38.3); torch.rotation.set(0, 1.16, 0); torch.scale.setScalar(1); { const l = new THREE.Mesh(new THREE.CircleGeometry(0.031, 24).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0xfff0c8 })); l.position.z = -0.1675; torch.add(l); } scene.add(torch); cat = makeCat(T); cat.visible = false; scene.add(cat); scene.add(monster, ghost); monster.visible = false; dust = makeDust(); setupGfx(); await say('Revelando fotografías…'); await T.ready; await say('Encendiendo las luces…'); try { renderer.setRenderTarget(composer.renderTarget1); const c = renderer.compileAsync(scene, cam); renderer.setRenderTarget(null); await c; } catch {}
+    // un vistazo a cada zona en pequeño: sube las texturas ahora y no a mitad de partida
+    { const w = composer._width, h = composer._height, k = composer._pixelRatio; composer.setPixelRatio(1); composer.setSize(128, 72); monster.visible = ghost.visible = hands.visible = cat.visible = true; for (const [x, z, a] of [[13, 34.5, 1.5], [22, 10.5, -1.5], [30, 63, 0], [6, 90, -1], [16, 112.5, 1.5], [28.5, 40, 0]]) { cam.position.set(x, 1.6, z); cam.rotation.set(0, a, 0); W.showZone(x, z); renderer.shadowMap.needsUpdate = true; composer.render(0.016); await new Promise((q) => setTimeout(q)); } monster.visible = ghost.visible = hands.visible = cat.visible = false; composer.setPixelRatio(k); composer.setSize(w, h); }
+    performance.mark('carga menú'); bind(); S.mode = 'menu'; show('menu'); menuScene();
     const bg = () => { if (document.hidden && (S.mode === 'play' || S.mode === 'lobby' || S.mode === 'end')) sim(0.1); }; try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)']))); wk.onmessage = bg; wk.onerror = () => setInterval(bg, 100); } catch { setInterval(bg, 100); }
     if (new URLSearchParams(location.search).has('debug')) window.__sim = sim, window.G = { voices, S, L, W, cam, startScare, typeKey, wakeUp, hands, handL, step, keys, renderer, composer, hostAct, act, begin, scene, monster, ghost, cat, C, torch, flash, hemi, panels, posters, lampL, makePlan, syncLocks, doorScare, openPz, closePz, input, goalTxt, drawMap, toggleMap, pick, setDoor, hud, lockOf, has, open, stairs, THREE, get composerNow() { return composer; }, setScale(s) { resScale = s; resize(); } };
     requestAnimationFrame((n) => { T0 = n; frame(n); });
