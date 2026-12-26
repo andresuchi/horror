@@ -6,14 +6,15 @@ Juego de terror 3D cooperativo online para 1 a 4 jugadores. Se juega en el naveg
 
 Es una noche tranquila en casa: das de comer al gato, preparas la cena, riegas las plantas. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
-1. Haz las tareas de la casa (dos plantas, sin sustos).
-2. En el hospital, coge la linterna del mostrador.
-3. Resuelve los paneles: cada uno da la llave de una habitación cerrada.
-4. Consigue los cinco fusibles. Cuatro están en habitaciones con llave y uno en las alcantarillas.
-5. Activa las tres palancas: roja (generador), verde (alcantarillas) y naranja (morgue).
-6. Se abre la puerta que tenías detrás al despertar. El código de la salida está en cinco pósteres repartidos por las paredes.
+1. **La casa** (unos 20 minutos, sin sustos): 25 tareas y varios minijuegos. El anfitrión puede saltarla manteniendo **Q**.
+2. **Planta baja:** coge la linterna, resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
+3. **Planta 2:** encuentra la tarjeta de la enfermera, monta la muñeca de Clara, acuéstala en su cuna y para las cajas de música.
+4. **Sótano:** abre las válvulas, prepara un sedante y quema las fotos en el incinerador.
+5. **La salida:** vuelve a subir y corre. El código está en cinco pósteres: planta baja, alcantarillas, planta 2 y sótano.
 
-Los puzles, las llaves y los pósteres cambian de sitio en cada partida. Si sales, empieza la noche siguiente, más difícil. No hay última noche.
+Hay dos horas para escapar. Al terminar cada planta ganas una vida extra. Si juegas solo, la partida se guarda y puedes continuarla otro día.
+
+Los puzles, las llaves y los objetos cambian de sitio en cada partida. Si sales, empieza la noche siguiente, más difícil. No hay última noche.
 
 La criatura ve mal, pero oye cada paso. No se la puede matar. A veces está justo detrás de la puerta que abres.
 
@@ -33,7 +34,7 @@ La criatura ve mal, pero oye cada paso. No se la puede matar. A veces está just
 - **Partida rápida:** te mete en una sala pública o abre una si no hay nadie.
 - **Crear sala privada:** pulsa *Copiar invitación* y pasa el enlace.
 - Se puede entrar con la partida empezada. Las tareas, las llaves y el código son de todo el equipo.
-- **Voz:** actívala en *Ajustes y micrófono*. Suena según la distancia, y la criatura también la oye. Necesita `https`, así que funciona en GitHub Pages.
+- **Voz:** pulsa **V** en la partida para encender o apagar el micro. Suena según la distancia, y la criatura también la oye. Necesita `https`, así que funciona en GitHub Pages.
 
 El anfitrión simula la partida: si se va, la partida termina.
 
@@ -47,7 +48,8 @@ El anfitrión simula la partida: si se va, la partida termina.
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
 | M | Mapa: puertas cerradas y paneles |
-| T | Chat con los demás |
+| T | Escribir a los demás |
+| V | Hablar: enciende y apaga el micro |
 | E / clic derecho | Dejar un panel |
 | Intro, o clic en el fondo del menú | Pantalla completa |
 | Esc | Pausa |

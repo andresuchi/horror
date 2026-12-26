@@ -4,13 +4,13 @@ import { TEX, raw, noise, fbm, h2, cl, ss, mix } from './texgen.js';
 import WORKER from 'worker:src/texworker.js';
 export { noise, fbm };
 
-const ready = (t, d, size) => { t.image = { data: d, width: size, height: size }; t.needsUpdate = true; };
+const ready = (t, d, size) => { t.image = { data: d, width: size, height: size }; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: size, height: size }; }; }; // una vez en la gráfica, sobra la copia en memoria
 // Devuelve las texturas ya creadas pero vacías: se rellenan en varios núcleos mientras se monta el resto.
 // T.ready espera a que estén todas. Si el navegador no deja usar workers, se calculan aquí mismo.
 export function makeTextures(hi, an = 8) {
   const T = {}, all = Object.keys(TEX), blank = (srgb) => { const q = new THREE.DataTexture(new Uint8Array(4), 1, 1); q.wrapS = q.wrapT = THREE.RepeatWrapping; q.magFilter = THREE.LinearFilter; q.minFilter = THREE.LinearMipmapLinearFilter; q.generateMipmaps = true; q.anisotropy = an; if (srgb) q.colorSpace = THREE.SRGBColorSpace; return q; };
   const buf = {}, q = [], left = {}, ws = []; for (const n of all) { T[n] = { map: blank(1), normalMap: blank(), roughnessMap: blank() }; const size = TEX[n][hi ? 1 : 2], b = Math.max(1, size / 256 >> (size > 1024 ? 0 : 1)), h = size / b; left[n] = b; buf[n] = { size, col: new Uint8Array(size * size * 4), rough: new Uint8Array(size * size * 4), nor: new Uint8Array(size * size * 4) }; for (let i = 0; i < b; i++) q.push({ n, hi, y0: i * h, y1: (i + 1) * h }); }
-  const put = ({ n, y0, size, col, rough, nor }) => { const B = buf[n], o = y0 * size * 4; B.col.set(col, o); B.rough.set(rough, o); B.nor.set(nor, o); if (!--left[n]) { ready(T[n].map, B.col, size); ready(T[n].roughnessMap, B.rough, size); ready(T[n].normalMap, B.nor, size); } }, more = () => all.some((n) => left[n] > 0);
+  const put = ({ n, y0, size, col, rough, nor }) => { const B = buf[n], o = y0 * size * 4; B.col.set(col, o); B.rough.set(rough, o); B.nor.set(nor, o); if (!--left[n]) { ready(T[n].map, B.col, size); ready(T[n].roughnessMap, B.rough, size); ready(T[n].normalMap, B.nor, size); delete buf[n]; } }, more = () => all.some((n) => left[n] > 0);
   const pend = new Set(q); Object.defineProperty(T, 'ready', { value: (async () => {
     try {
       await new Promise((ok, no) => {
@@ -116,3 +116,27 @@ export function picture(g, i, w, h) {
 }
 export const pictureTex = (i, w = 384, h = 288) => canvas(w, h, (g) => picture(g, i, w, h));
 export const rawCanvas = canvas;
+export const rawTexture = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { g: c.getContext('2d'), t, w, h }; };
+// llama: lengua de fuego con los bordes deshechos (se suma a lo que hay detrás)
+export const fuegoTex = () => canvas(96, 192, (g) => { g.filter = 'blur(3px)'; for (const [c, w, y] of [['rgba(255,60,10,.55)', 40, 6], ['rgba(255,120,20,.75)', 30, 44], ['rgba(255,190,70,.9)', 20, 86], ['rgba(255,245,200,1)', 11, 124]]) { g.fillStyle = c; g.beginPath(); g.moveTo(48, y); g.bezierCurveTo(48 + w * 0.5, y + (186 - y) * 0.35, 48 + w * 1.25, 150, 48, 188); g.bezierCurveTo(48 - w * 1.1, 160, 48 - w * 0.7, y + (186 - y) * 0.42, 48, y); g.fill(); } });
+// charco: mancha irregular semitransparente
+export const charcoTex = () => canvas(512, 512, (g) => { g.fillStyle = 'rgba(24,34,34,.72)'; for (let i = 0; i < 9; i++) blot(g, 256 + (Math.random() - 0.5) * 190, 256 + (Math.random() - 0.5) * 190, 60 + Math.random() * 70, 0.16, 18); });
+// dibujos de niños: la casa, la familia... y ella
+export const dibujoTex = (k) => canvas(384, 284, (g) => {
+  const R = (a, b) => a + Math.random() * (b - a); g.fillStyle = '#d8d0b8'; g.fillRect(0, 0, 384, 284); g.lineCap = g.lineJoin = 'round'; const ln = (c, w, ...p) => { g.strokeStyle = c; for (let n = 0; n < 2; n++) { g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x + R(-2.5, 2.5), y + R(-2.5, 2.5))); g.stroke(); } }, zig = (c, x0, y0, x1, y1, w = 5, p = 9) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let y = y0, i = 0; y < y1; y += p, i++) g[i ? 'lineTo' : 'moveTo'](i % 2 ? x1 + R(-4, 4) : x0 + R(-4, 4), y); g.stroke(); }, aro = (c, x, y, r, w = 5) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let a = 0; a < 6.6; a += 0.4) g.lineTo(x + Math.cos(a) * r + R(-1.5, 1.5), y + Math.sin(a) * r + R(-1.5, 1.5)); g.stroke(); };
+  const nino = (x, y, c, h = 1) => { aro('#3a2a20', x, y, 13 * h, 4); ln(c, 6, [x, y + 14 * h], [x, y + 52 * h]); ln(c, 5, [x - 20 * h, y + 28 * h], [x + 20 * h, y + 28 * h]); ln('#2a3a6a', 5, [x, y + 52 * h], [x - 13 * h, y + 80 * h]); ln('#2a3a6a', 5, [x, y + 52 * h], [x + 13 * h, y + 80 * h]); }, ella = (x, y, h) => { zig('#0c0a0c', x - 15 * h, y - 14 * h, x + 15 * h, y + 16 * h, 6, 5); zig('#0c0a0c', x - 14 * h, y + 16 * h, x + 14 * h, y + 120 * h, 7, 6); ln('#0c0a0c', 6, [x - 12 * h, y + 24 * h], [x - 34 * h, y + 90 * h], [x - 40 * h, y + 118 * h]); ln('#0c0a0c', 6, [x + 12 * h, y + 24 * h], [x + 34 * h, y + 90 * h], [x + 40 * h, y + 118 * h]); g.fillStyle = '#f4f0e4'; for (const e of [-1, 1]) { g.beginPath(); g.arc(x + e * 6 * h, y, 4.4 * h, 0, 7); g.fill(); } };
+  if (k === 0) { zig('#4a8a3c', 6, 232, 378, 280, 6, 9); ln('#7a4a2a', 6, [210, 232], [210, 140], [330, 140], [330, 232]); ln('#b0302a', 7, [196, 144], [270, 84], [344, 144]); ln('#7a4a2a', 5, [256, 232], [256, 186], [284, 186], [284, 232]); aro('#e0a820', 52, 46, 24, 7); for (let a = 0; a < 6.2; a += 0.7) ln('#e0a820', 4, [52 + Math.cos(a) * 32, 46 + Math.sin(a) * 32], [52 + Math.cos(a) * 48, 46 + Math.sin(a) * 48]); nino(92, 152, '#b0302a'); nino(148, 158, '#3a6ab0', 0.9); }
+  else if (k === 1) { nino(60, 150, '#b0302a', 0.8); nino(110, 146, '#3a6ab0', 0.85); nino(160, 150, '#4a8a3c', 0.8); ella(280, 60, 1.25); zig('#4a4a4a', 6, 236, 378, 280, 5, 10); }
+  else if (k === 2) { ln('#6a6a6a', 6, [40, 210], [40, 150], [220, 150], [220, 210]); zig('#8aa0b8', 44, 160, 216, 200, 6, 8); aro('#3a2a20', 66, 136, 14, 4); g.fillStyle = '#3a2a20'; g.font = '26px "Comic Sans MS",cursive'; g.fillText('zzz', 92, 116); ella(306, 46, 1.35); }
+  else { ella(192, 52, 1.5); for (let i = 0; i < 26; i++) ln('#8a1812', 5, [R(10, 374), R(10, 274)], [R(10, 374), R(10, 274)]); }
+  g.fillStyle = 'rgba(60,40,20,.16)'; for (let i = 0; i < 14; i++) blot(g, R(0, 384), R(0, 284), R(6, 40), 0.3, 10);
+});
+// fotos viejas: 0 Clara, 1 la cuna, 2 la cama 9, 3 tu casa
+export function foto(g, k, w, h) {
+  const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#8a7a5c'); q.addColorStop(1, '#4e4230'); g.fillStyle = q; g.fillRect(0, 0, w, h); const u = w / 400, X = (x) => x * u, L = (c, lw) => { g.strokeStyle = c; g.lineWidth = lw * u; };
+  if (k === 0 || k === 2) { if (k === 2) { g.fillStyle = '#2c2418'; g.fillRect(0, X(190), w, X(110)); L('#a89870', 5); for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(X(60 + i * 35), X(70)); g.lineTo(X(60 + i * 35), X(200)); g.stroke(); } } portrait(g, X(120), X(k ? 40 : 30), X(160), X(230), k === 2); g.fillStyle = 'rgba(120,90,40,.28)'; g.fillRect(0, 0, w, h); }
+  else if (k === 1) { L('#d0c098', 6); g.strokeRect(X(90), X(120), X(220), X(110)); for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(X(90 + i * 24.4), X(120)); g.lineTo(X(90 + i * 24.4), X(230)); g.stroke(); } g.fillStyle = '#c8b88c'; g.fillRect(X(94), X(206), X(212), X(20)); L('#2a1c10', 7); for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(X(270 + Math.random() * 90), X(250 + Math.random() * 30)); g.lineTo(X(270 + Math.random() * 110), X(250 + Math.random() * 30)); g.stroke(); } }
+  else { g.fillStyle = '#1a1e2a'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3a40'; g.fillRect(X(90), X(110), X(220), X(150)); g.beginPath(); g.moveTo(X(70), X(114)); g.lineTo(X(200), X(36)); g.lineTo(X(330), X(114)); g.fill(); g.fillStyle = '#ffd27a'; g.fillRect(X(228), X(128), X(36), X(40)); g.fillStyle = '#0a0a0a'; g.fillRect(X(244), X(128), X(4), X(40)); g.fillStyle = '#101014'; g.fillRect(X(180), X(196), X(40), X(64)); g.fillStyle = '#050507'; g.fillRect(X(0), X(258), w, X(50)); g.beginPath(); g.ellipse(X(356), X(172), X(9), X(13), 0, 0, 7); g.fill(); g.fillRect(X(346), X(182), X(20), X(90)); g.fillStyle = '#e8e4d8'; for (const e of [-1, 1]) { g.beginPath(); g.arc(X(356 + e * 3.6), X(170), X(1.7), 0, 7); g.fill(); } }
+  g.fillStyle = 'rgba(255,240,200,.05)'; for (let i = 0; i < 500; i++) g.fillRect(Math.random() * w, Math.random() * h, 2 * u, 2 * u); L('#d8ceb0', 16); g.strokeRect(0, 0, w, h);
+}
+export const fotoTex = (k) => canvas(400, 300, (g) => foto(g, k, 400, 300));
