@@ -8,7 +8,7 @@ import { makeTextures, cookieTex, nameTex, paperTex, posterTex } from './texture
 import { buildWorld, roomAt, rng, EXIT, SPAWN, MSPAWN, NAMES, PORTS, MAP, below, home, HOMESP, LOCKABLE, DEL } from './map.js';
 import { STUP, STDN, ATOP, ABOT, LUZ, drawTV } from './house.js';
 import { PW, PH, CODE, TIPOS, newPuzzle, input, drawPuzzle } from './puzzles.js';
-import { makeMonster, makeHuman, makeHands, animMonster, animHuman, makeCat, animCat } from './figure.js';
+import { monsterGeo, makeMonster, makeHuman, makeHands, animMonster, animHuman, makeCat, animCat } from './figure.js';
 import { Snd } from './audio.js';
 import { Net, newCode } from './net.js';
 
@@ -613,11 +613,11 @@ function menuScene() { for (const d of W.doors) setDoor(d, false, true); for (co
 
 // ---------- arranque
 (async () => {
-  const say = async (t) => { $('ld').textContent = t; await new Promise((r) => setTimeout(r, 30)); };
+  const say = async (t) => { performance.mark('carga ' + t); $('ld').textContent = t; await new Promise((r) => setTimeout(r, 30)); };
   try {
-    await say('Revelando fotografías…'); const T = makeTextures(cfg.q >= 2); await say('Levantando el hospital…'); W = buildWorld(scene, T); W.T = T; noteG = new THREE.Group(); { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: paperTex(), emissive: 0x2a2618, side: THREE.DoubleSide })); m.position.y = 0.008; noteG.add(m); }
+    await say('Revelando fotografías…'); const job = makeTextures(cfg.q >= 2); await new Promise((r) => setTimeout(r, 80)); monsterGeo(); const T = await job; await say('Levantando el hospital…'); W = buildWorld(scene, T); W.T = T; noteG = new THREE.Group(); { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: paperTex(), emissive: 0x2a2618, side: THREE.DoubleSide })); m.position.y = 0.008; noteG.add(m); }
     for (const s of W.spots) { const i = W.near(s.x, s.z); s.ok = i >= 0 && Math.hypot((i % 108) * 0.5 + 0.25 - s.x, Math.floor(i / 108) * 0.5 + 0.25 - s.z) < 1.55; }
-    await say('Despertándola…'); monster = makeMonster(T); ghost = makeMonster(T); hands = makeHands(T); cam.add(hands); hands.visible = false; torch = hands.userData.L.clone(); torch.children.slice(0, 1).forEach((o) => torch.remove(o)); torch.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); torch.position.set(33, 1.185, 38.3); torch.rotation.set(0, 1.16, 0); torch.scale.setScalar(1); { const l = new THREE.Mesh(new THREE.CircleGeometry(0.031, 24).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0xfff0c8 })); l.position.z = -0.1675; torch.add(l); } scene.add(torch); cat = makeCat(T); cat.visible = false; scene.add(cat); scene.add(monster, ghost); monster.visible = false; dust = makeDust(); setupGfx(); await say('Encendiendo las luces…'); try { await renderer.compileAsync(scene, cam); } catch {} bind(); S.mode = 'menu'; show('menu'); menuScene();
+    await say('Despertándola…'); monster = makeMonster(T); ghost = makeMonster(T); hands = makeHands(T); cam.add(hands); hands.visible = false; torch = hands.userData.L.clone(); torch.children.slice(0, 1).forEach((o) => torch.remove(o)); torch.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); torch.position.set(33, 1.185, 38.3); torch.rotation.set(0, 1.16, 0); torch.scale.setScalar(1); { const l = new THREE.Mesh(new THREE.CircleGeometry(0.031, 24).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0xfff0c8 })); l.position.z = -0.1675; torch.add(l); } scene.add(torch); cat = makeCat(T); cat.visible = false; scene.add(cat); scene.add(monster, ghost); monster.visible = false; dust = makeDust(); setupGfx(); await say('Encendiendo las luces…'); try { await renderer.compileAsync(scene, cam); } catch {} performance.mark('carga menú'); bind(); S.mode = 'menu'; show('menu'); menuScene();
     const bg = () => { if (document.hidden && (S.mode === 'play' || S.mode === 'lobby' || S.mode === 'end')) sim(0.1); }; try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)']))); wk.onmessage = bg; wk.onerror = () => setInterval(bg, 100); } catch { setInterval(bg, 100); }
     if (new URLSearchParams(location.search).has('debug')) window.__sim = sim, window.G = { voices, S, L, W, cam, startScare, typeKey, wakeUp, hands, handL, step, keys, renderer, composer, hostAct, act, begin, scene, monster, ghost, cat, C, torch, flash, hemi, panels, posters, lampL, makePlan, syncLocks, doorScare, openPz, closePz, input, goalTxt, drawMap, toggleMap, pick, setDoor, hud, lockOf, has, open, stairs, THREE, get composerNow() { return composer; }, setScale(s) { resScale = s; resize(); } };
     requestAnimationFrame((n) => { T0 = n; frame(n); });

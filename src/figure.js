@@ -79,7 +79,7 @@ function eyeball(s, names) {
   return g.translate(s * 0.041, 2.196, 0.105);
 }
 let cache = {};
-function monsterGeo() {
+export function monsterGeo() {
   if (cache.m) return cache.m; const J = JM, names = Object.keys(J), pale = [0.46, 0.44, 0.41];
   const shade = (p, q) => { const b = fbm(p[0] * 0.7 + 3, p[1] * 0.7 + p[2] * 0.4 + 3, 8, 4, 33), blood = Math.max(0, Math.min(1, (b - 0.56) * 9)), dk = q.bone.startsWith('ha') || q.bone.startsWith('ft') ? 0.4 : 1, c = pale.map((v) => v * dk * (0.75 + b * 0.5)); const g2 = Math.hypot((p[0] - 0.03) / 0.03, (p[1] - 1.69) / 0.1, (p[2] - 0.11) / 0.06), wound = Math.max(0, Math.min(1, (1.25 - g2) * 3)), br = Math.max(0, Math.min(1, (fbm(p[0] + 4, p[1] * 0.8 + p[2] + 4, 5, 3, 77) - 0.5) * 5)); const o = [c[0] * (1 - blood * 0.62) * (1 - br * 0.45), c[1] * (1 - blood * 0.93) * (1 - br * 0.55), c[2] * (1 - blood * 0.93) * (1 - br * 0.3)]; return [o[0] * (1 - wound) + 0.09 * wound, o[1] * (1 - wound) + 0.004 * wound, o[2] * (1 - wound) + 0.004 * wound]; };
   const body = [P('hips', [-0.07, 1.14, 0], [0.07, 1.14, 0], 0.07), P('spine', [0, 1.18, -0.01], [0, 1.48, -0.01], 0.05, 0.056), P('chest', [0, 1.56, 0], [0, 1.78, 0.0], 0.112, 0.112), P('chest', [-0.06, 1.62, 0.01], [-0.08, 1.8, 0], 0.09), P('chest', [0.06, 1.62, 0.01], [0.08, 1.8, 0], 0.09), P('chest', [-0.2, 1.87, 0], [0.2, 1.87, 0], 0.04), P('neck', [0, 1.84, 0], [0, 2.08, 0.04], 0.045, 0.038)];
