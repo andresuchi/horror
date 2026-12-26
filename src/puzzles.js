@@ -198,8 +198,8 @@ export const PUZ = {
     name: 'A FREGAR', tip: 'Frota los tres platos con la esponja hasta que brillen.', st: 'casa',
     make(r) { const D = () => seq(30).map(() => { const a = r() * TAU, d = Math.sqrt(r()) * 176; return { x: 500 + Math.cos(a) * d, y: 402 + Math.sin(a) * d, r: 16 + r() * 30, a: 1, c: (r() * 3) | 0 }; }); return { n: 0, P: [D(), D(), D()], b: [], sl: 0, lx: 500, ly: 420, sd: 0 }; },
     down(s, x, y) { s.lx = x; s.ly = y; }, move(s, x, y) {
-      const d = Math.min(70, Math.hypot(x - s.lx, y - s.ly)); s.lx = x; s.ly = y; if (d < 1 || s.sl > 0) return; if (near(x, y, 500, 402, 235)) { s.sd += d; if (s.sd > 150) { s.sd = 0; s.q.push('scrub'); } if (Math.random() < 0.4 && s.b.length < 60) s.b.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 60, r: 6 + Math.random() * 15, t: 1 }); }
-      let l = 0; for (const q of s.P[s.n]) { if (q.a > 0 && near(x, y, q.x, q.y, 60 + q.r * 0.6)) q.a = Math.max(0, q.a - d * 0.0075); l += q.a; } if (l < 0.4) { s.sl = 1; s.q.push(['tone', 784 + s.n * 130]); }
+      const L = Math.hypot(x - s.lx, y - s.ly), X = s.lx, Y = s.ly, m = Math.max(1, Math.ceil(L / 40)), d = Math.min(70, L); s.lx = x; s.ly = y; if (L < 1 || s.sl > 0) return; if (near(x, y, 500, 402, 235)) { s.sd += d; if (s.sd > 150) { s.sd = 0; s.q.push('scrub'); } if (Math.random() < 0.4 && s.b.length < 60) s.b.push({ x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 60, r: 6 + Math.random() * 15, t: 1 }); }
+      let l = 0; for (const q of s.P[s.n]) { for (let i = 1; i <= m && q.a > 0; i++) if (near(X + (x - X) * i / m, Y + (y - Y) * i / m, q.x, q.y, 60 + q.r * 0.6)) q.a = Math.max(0, q.a - L / m * 0.0075); l += q.a; } if (l < 0.4) { s.sl = 1; s.q.push(['tone', 784 + s.n * 130]); }
     },
     draw(g, s, dt) {
       if (s.sl > 0) { s.sl -= dt; if (s.sl <= 0) { if (s.n >= 2) s.done = true; else s.n++; } } rr(g, 170, 130, 660, 540, 40); const w = g.createLinearGradient(0, 130, 0, 670); w.addColorStop(0, '#b9d8e0'); w.addColorStop(1, '#7fb2c0'); g.fillStyle = w; g.fill(); g.strokeStyle = '#8a9498'; g.lineWidth = 10; g.stroke();
