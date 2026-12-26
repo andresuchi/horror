@@ -19,18 +19,19 @@ export const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const mix = (a, b, t) => a + (b - a) * t;
 
-function make(size, fn, strength) {
-  const n = size * size, col = new Uint8Array(n * 4), rough = new Uint8Array(n * 4), nor = new Uint8Array(n * 4), hh = new Float32Array(n);
+// calcula las filas y0..y1 (con una fila de más arriba y abajo para el relieve)
+function make(size, fn, strength, y0 = 0, y1 = size) {
+  const rows = y1 - y0, n = size * rows, col = new Uint8Array(n * 4), rough = new Uint8Array(n * 4), nor = new Uint8Array(n * 4), hh = new Float32Array(size * (rows + 2));
   const o = { r: 0, g: 0, b: 0, h: 0, q: 1 };
-  for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i++) {
-    fn((x + 0.5) / size, (y + 0.5) / size, o);
+  for (let y = -1; y <= rows; y++) for (let x = 0; x < size; x++) {
+    fn((x + 0.5) / size, (((y + y0 + size) % size) + 0.5) / size, o); hh[(y + 1) * size + x] = o.h; if (y < 0 || y >= rows) continue; const i = y * size + x;
     col[i * 4] = cl(o.r) * 255; col[i * 4 + 1] = cl(o.g) * 255; col[i * 4 + 2] = cl(o.b) * 255; col[i * 4 + 3] = 255;
-    rough[i * 4 + 1] = cl(o.q) * 255; rough[i * 4 + 3] = 255; hh[i] = o.h;
+    rough[i * 4 + 1] = cl(o.q) * 255; rough[i * 4 + 3] = 255;
   }
   const m = size - 1;
-  for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i++) {
-    const dx = (hh[y * size + ((x - 1) & m)] - hh[y * size + ((x + 1) & m)]) * strength;
-    const dy = (hh[((y - 1) & m) * size + x] - hh[((y + 1) & m) * size + x]) * strength;
+  for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < size; x++, i++) {
+    const dx = (hh[(y + 1) * size + ((x - 1) & m)] - hh[(y + 1) * size + ((x + 1) & m)]) * strength;
+    const dy = (hh[y * size + x] - hh[(y + 2) * size + x]) * strength;
     const l = 1 / Math.hypot(dx, dy, 1);
     nor[i * 4] = (dx * l * 0.5 + 0.5) * 255; nor[i * 4 + 1] = (dy * l * 0.5 + 0.5) * 255; nor[i * 4 + 2] = (l * 0.5 + 0.5) * 255; nor[i * 4 + 3] = 255;
   }
@@ -115,4 +116,4 @@ const plank = (u, v, o) => { const ty = v * 20, row = Math.floor(ty), fy = ty % 
 const water = (u, v, o) => { o.r = o.g = o.b = 1; o.h = fbm(u, v, 9, 4, 66) * 1.8; o.q = 1; };
 // nombre: [función, tamaño alto, tamaño bajo, relieve alto, relieve bajo], de más lenta a más rápida
 export const TEX = { wall: [wall, 2048, 1024, 6.5, 3.5], floor: [floor, 2048, 1024, 5.5, 3], brick: [brick, 2048, 1024, 3.4, 2.2], metal: [metal, 1024, 512, 4.5, 2.5], skin: [skin, 1024, 512, 4, 2.2], ceil: [ceil, 1024, 512, 5.5, 3], wood: [wood, 1024, 512, 3.6, 2], plank: [plank, 1024, 512, 1.6, 1.6], paper: [paper, 1024, 512, 2, 2], cloth: [cloth, 512, 512, 1.6, 1.6], fabric: [fabric, 512, 512, 1.5, 1.5], oak: [oak, 512, 512, 1.4, 1.4], mud: [mud, 512, 512, 2.5, 2.5], htile: [htile, 512, 512, 2, 2], water: [water, 512, 512, 3, 3] };
-export const raw = (n, hi) => { const [f, a, b, c, d] = TEX[n]; return make(hi ? a : b, f, hi ? c : d); };
+export const raw = (n, hi, y0, y1) => { const [f, a, b, c, d] = TEX[n]; return make(hi ? a : b, f, hi ? c : d, y0, y1); };

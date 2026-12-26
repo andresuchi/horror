@@ -4,24 +4,22 @@ import { TEX, raw, noise, fbm, h2, cl, ss, mix } from './texgen.js';
 import WORKER from 'worker:src/texworker.js';
 export { noise, fbm };
 
-function tex({ size, col, rough, nor }) {
-  const t = (d, srgb) => {
-    const q = new THREE.DataTexture(d, size, size);
-    q.wrapS = q.wrapT = THREE.RepeatWrapping; q.magFilter = THREE.LinearFilter; q.minFilter = THREE.LinearMipmapLinearFilter;
-    q.generateMipmaps = true; q.anisotropy = 16; if (srgb) q.colorSpace = THREE.SRGBColorSpace; q.needsUpdate = true; return q;
-  };
-  return { map: t(col, true), normalMap: t(nor), roughnessMap: t(rough) };
-}
-// reparte las texturas entre varios núcleos; si el navegador no deja, las hace aquí mismo
-export async function makeTextures(hi) {
-  const out = {}, all = Object.keys(TEX), q = [...all], ws = [];
-  try {
-    await new Promise((ok, no) => {
-      let left = all.length; const slow = setTimeout(() => no(new Error('sin respuesta')), 4000), url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
-      for (let i = Math.min(6, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)); i--;) { const w = new Worker(url); ws.push(w); w.onerror = no; w.onmessage = (e) => { clearTimeout(slow); if (e.data !== 1) { out[e.data.n] = tex(e.data); if (!--left) ok(); } const n = q.shift(); if (n) w.postMessage({ n, hi }); }; }
-    });
-  } catch { for (const n of all) if (!out[n]) { out[n] = tex(raw(n, hi)); await new Promise((r) => setTimeout(r)); } }
-  ws.forEach((w) => w.terminate()); return out;
+const ready = (t, d, size) => { t.image = { data: d, width: size, height: size }; t.needsUpdate = true; };
+// Devuelve las texturas ya creadas pero vacías: se rellenan en varios núcleos mientras se monta el resto.
+// T.ready espera a que estén todas. Si el navegador no deja usar workers, se calculan aquí mismo.
+export function makeTextures(hi, an = 8) {
+  const T = {}, all = Object.keys(TEX), blank = (srgb) => { const q = new THREE.DataTexture(new Uint8Array(4), 1, 1); q.wrapS = q.wrapT = THREE.RepeatWrapping; q.magFilter = THREE.LinearFilter; q.minFilter = THREE.LinearMipmapLinearFilter; q.generateMipmaps = true; q.anisotropy = an; if (srgb) q.colorSpace = THREE.SRGBColorSpace; return q; };
+  const buf = {}, q = [], left = {}, ws = []; for (const n of all) { T[n] = { map: blank(1), normalMap: blank(), roughnessMap: blank() }; const size = TEX[n][hi ? 1 : 2], b = Math.max(1, size / 256 >> (size > 1024 ? 0 : 1)), h = size / b; left[n] = b; buf[n] = { size, col: new Uint8Array(size * size * 4), rough: new Uint8Array(size * size * 4), nor: new Uint8Array(size * size * 4) }; for (let i = 0; i < b; i++) q.push({ n, hi, y0: i * h, y1: (i + 1) * h }); }
+  const put = ({ n, y0, size, col, rough, nor }) => { const B = buf[n], o = y0 * size * 4; B.col.set(col, o); B.rough.set(rough, o); B.nor.set(nor, o); if (!--left[n]) { ready(T[n].map, B.col, size); ready(T[n].roughnessMap, B.rough, size); ready(T[n].normalMap, B.nor, size); } }, more = () => all.some((n) => left[n] > 0);
+  const pend = new Set(q); Object.defineProperty(T, 'ready', { value: (async () => {
+    try {
+      await new Promise((ok, no) => {
+        const slow = setTimeout(() => no(new Error('sin respuesta')), 9000), url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
+        for (let i = Math.min(12, Math.max(2, (navigator.hardwareConcurrency || 4) - 2)); i--;) { const w = new Worker(url); let job = null; ws.push(w); w.onerror = no; w.onmessage = (e) => { clearTimeout(slow); if (e.data !== 1) { put(e.data); pend.delete(job); if (!more()) return ok(); } job = q.shift(); if (job) w.postMessage(job); }; }
+      });
+    } catch { for (const w of ws) w.onmessage = null; for (const j of [...pend]) { put({ n: j.n, y0: j.y0, ...raw(j.n, hi, j.y0, j.y1) }); await new Promise((r) => setTimeout(r)); } }
+    ws.forEach((w) => w.terminate());
+  })() }); return T;
 }
 
 function canvas(w, h, draw) {
