@@ -27,12 +27,19 @@ function canvas(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const R = (a, b) => a + Math.random() * (b - a);
+// mancha de borde suave e irregular
+export function blot(g, x, y, r, j = 0.2, n = 14) { const P = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, q = r * (1 + (Math.random() - 0.5) * 2 * j); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; g.beginPath(); g.moveTo(...m(P[n - 1], P[0])); for (let i = 0; i < n; i++) g.quadraticCurveTo(...P[i], ...m(P[i], P[(i + 1) % n])); g.fill(); }
 export const bloodTex = (drips) => canvas(512, 512, (g) => {
-  const blob = (x, y, r, a) => { g.fillStyle = `rgba(${R(38, 62) | 0},${R(1, 5) | 0},${R(2, 5) | 0},${a})`; g.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24 * 6.283, q = r * R(0.82, 1.15); g.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q); } g.fill(); };
+  const blob = (x, y, r, a) => { g.fillStyle = `rgba(${R(38, 62) | 0},${R(1, 5) | 0},${R(2, 5) | 0},${a})`; blot(g, x, y, r, 0.17, r > 12 ? 14 : 8); };
   const cy = drips ? 150 : 256;
   for (let i = 0; i < 26; i++) { const t = R(0, 6.28), d = R(0, 90) * R(0.3, 1); blob(256 + Math.cos(t) * d, cy + Math.sin(t) * d * 0.8, R(14, 52), 0.9); }
   for (let i = 0; i < 150; i++) { const t = R(0, 6.28), d = R(80, 240); blob(256 + Math.cos(t) * d, cy + Math.sin(t) * d * (drips ? 0.55 : 1), R(1, 7) * (1 - d / 300) + 0.8, 0.9); }
   if (drips) for (let i = 0; i < 16; i++) { const x = R(170, 342), l = R(60, 320), w = R(2, 6); g.fillStyle = 'rgba(48,3,4,.88)'; g.fillRect(x, cy, w, l); g.beginPath(); g.arc(x + w / 2, cy + l, w * 0.9, 0, 7); g.fill(); }
+});
+// texto sobre la cabeza de quien habla por el chat
+export const bubbleTex = (txt) => canvas(512, 192, (g) => {
+  g.font = '600 34px Arial'; const L = []; let l = ''; for (const w of txt.split(' ')) { const q = l ? l + ' ' + w : w; if (g.measureText(q).width > 460 && l) { L.push(l); l = w; } else l = q; } L.push(l); if (L.length > 4) { L.length = 4; L[3] += '…'; }
+  const w = Math.min(500, Math.max(...L.map((q) => g.measureText(q).width)) + 40), h = L.length * 42 + 20, x = 256 - w / 2, y = 186 - h; g.fillStyle = 'rgba(8,8,7,.78)'; g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill(); g.textAlign = 'center'; g.fillStyle = '#f3eedc'; L.forEach((q, i) => g.fillText(q, 256, y + 45 + i * 42, 470));
 });
 export const dragTex = () => canvas(1024, 256, (g) => {
   for (let i = 0; i < 70; i++) { const y = R(60, 196); g.strokeStyle = `rgba(${R(35, 60) | 0},2,3,${R(0.15, 0.6)})`; g.lineWidth = R(1, 11); g.beginPath(); g.moveTo(R(0, 200), y); g.bezierCurveTo(330, y + R(-30, 30), 660, y + R(-30, 30), R(700, 1024), y + R(-24, 24)); g.stroke(); }

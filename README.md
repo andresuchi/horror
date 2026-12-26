@@ -47,6 +47,7 @@ El anfitrión simula la partida: si se va, la partida termina.
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
 | M | Mapa: puertas cerradas y paneles |
+| T | Chat con los demás |
 | E / clic derecho | Dejar un panel |
 | Intro, o clic en el fondo del menú | Pantalla completa |
 | Esc | Pausa |

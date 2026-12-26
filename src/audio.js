@@ -85,5 +85,21 @@ export class Snd {
   toon() { if (!this.ready) return; const o = this.out({ x: 3.4, y: 1, z: 88.5 }, 0.3), f = [392, 494, 587, 494, 440, 523, 659, 523][(this.tn = ((this.tn || 0) + 1) % 8)]; this.tone(o, { d: 0.16, type: 'square', f, f2: f, g: 0.045, lp: 1500 }); if (this.tn % 2) this.tone(o, { t: 0.1, d: 0.1, type: 'triangle', f: f * 1.5, f2: f * 1.5, g: 0.04 }); }
   // golpe seco del susto al abrir
   jump() { if (!this.ready) return; const o = this.out(null, 0.8); this.tone(o, { d: 0.9, f: 82, f2: 24, g: 1.7, a: 0.002 }); this.hiss(o, { d: 0.25, f: 5200, f2: 300, g: 1.3, a: 0.002 }); for (const f of [587, 622, 831, 880, 1175, 1245]) this.tone(o, { d: 1.05, type: 'sawtooth', f: f * 1.3, f2: f * 0.7, g: 0.3, a: 0.004, lp: 6800, vib: 150, vf: 40 + f / 80 }); this.hiss(o, { d: 1, type: 'bandpass', f: 3300, f2: 1200, q: 0.9, g: 1.15, a: 0.004 }); this.tone(o, { d: 1, type: 'sawtooth', f: 92, f2: 44, g: 0.85, lp: 1000, vib: 44, vf: 28 }); }
+  // gritos, llantos y risas de mujer: cuerda vocal rasgada que pasa por los formantes de una «a»
+  voz({ pos, t = 0, d = 1, pts, g = 0.5, raw = 0.5, wet = 1.3, vow = 0 }) {
+    const c = this.c, T = c.currentTime + 0.03 + t, o = this.out(pos, wet), sum = c.createGain(), env = c.createGain(), V = [[930, 1580, 2950, 4100], [720, 1240, 2700, 3900], [430, 2150, 3050, 4200]][vow], lfo = c.createOscillator(), lg = c.createGain(), jn = this.noiseSrc(true), jf = c.createBiquadFilter(), jg = c.createGain(), br = this.noiseSrc(true), bg = c.createGain(), end = T + d + 0.15;
+    lfo.frequency.value = 6 + Math.random() * 2.5; lg.gain.value = pts[1][1] * 0.024; lfo.connect(lg); jf.frequency.value = 85; jg.gain.value = pts[1][1] * 0.6 * raw; jn.connect(jf).connect(jg); lfo.start(T); lfo.stop(end); jn.stop(end); br.stop(end);
+    for (const k of [1, 1.007, 0.992]) { const s = c.createOscillator(); s.type = 'sawtooth'; pts.forEach(([q, f], i) => (i ? s.frequency.exponentialRampToValueAtTime(f * k, T + q * d) : s.frequency.setValueAtTime(f * k, T))); lg.connect(s.frequency); jg.connect(s.frequency); s.connect(sum); s.start(T); s.stop(end); }
+    bg.gain.value = 0.18 + raw * 0.35; br.connect(bg).connect(sum); V.forEach((f, i) => { const b = c.createBiquadFilter(), a = c.createGain(); b.type = 'bandpass'; b.frequency.value = f * (0.95 + Math.random() * 0.1); b.Q.value = [4.5, 7, 9, 8][i]; a.gain.value = [1.5, 1.2, 0.8, 0.35][i]; sum.connect(b).connect(a).connect(env); });
+    env.gain.setValueAtTime(0, T); env.gain.linearRampToValueAtTime(g, T + Math.min(0.07, d * 0.25)); env.gain.setValueAtTime(g, T + d * 0.62); env.gain.linearRampToValueAtTime(0, T + d); env.connect(o);
+  }
+  woman(pos, q = Math.random(), k = 1) {
+    if (!this.ready) return; const f = 470 + Math.random() * 170, g = 2.6 * k;
+    if (q < 0.45) { const d = 1.4 + Math.random() * 1.7; this.voz({ pos, d, pts: [[0, f * 0.9], [0.13, f * 1.95], [0.5, f * 1.72], [0.78, f * 1.95], [1, f * 0.75]], g, raw: 0.6 }); }
+    else if (q < 0.68) { let t = 0; for (let i = 0; i < 3; i++) { const d = 0.42 + i * 0.28; this.voz({ pos, t, d, pts: [[0, f], [0.2, f * (1.6 + i * 0.16)], [0.7, f * (1.5 + i * 0.16)], [1, f * 0.85]], g, raw: 0.5 + i * 0.1 }); t += d + 0.22; } }
+    else if (q < 0.9) { let t = 0; const n = 5 + ((Math.random() * 3) | 0); for (let i = 0; i < n; i++) { const d = 0.24 + Math.random() * 0.16, p = f * (1.05 - i * 0.045); this.voz({ pos, t, d, pts: [[0, p * 0.92], [0.3, p * 1.12], [1, p * 0.72]], g: g * 0.5, raw: 0.28, vow: 1 }); if (i % 2) this.hiss(this.out(pos, 1.2), { t: t + d + 0.05, d: 0.22, type: 'bandpass', f: 1500, f2: 2600, q: 2.5, g: 0.55 * k, a: 0.12 }); t += d + 0.13 + (i % 2) * 0.28; } }
+    else { let t = 0; for (let i = 0; i < 8; i++) { const p = f * (1.5 - i * 0.07); this.voz({ pos, t, d: 0.13, pts: [[0, p], [0.4, p * 1.1], [1, p * 0.8]], g: g * 0.5, raw: 0.12 }); t += 0.17 + i * 0.008; } }
+  }
+  gore() { if (!this.ready) return; const o = this.out(null, 0.4); this.hiss(o, { d: 0.3, f: 1500, f2: 180, g: 1 }); this.tone(o, { d: 0.16, f: 150, f2: 50, g: 0.6 }); for (let i = 0; i < 16; i++) this.hiss(o, { t: 0.05 + Math.random() * 0.75, d: 0.05, type: 'bandpass', f: 500 + Math.random() * 1100, f2: 260, q: 3, g: 0.5 }); }
   danger(v) { if (this.ready) this.chase.gain.setTargetAtTime(v, this.c.currentTime, v > this.chase.gain.value ? 0.25 : 1.4); }
 }
