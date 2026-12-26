@@ -1,0 +1,18 @@
+{
+  "name": "horror",
+  "version": "1.0.0",
+  "description": "Juego de terror 3D cooperativo online para navegador",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
