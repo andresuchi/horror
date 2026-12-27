@@ -6,7 +6,7 @@ Juego de terror 3D cooperativo online para 1 a 4 jugadores. Se juega en el naveg
 
 Es una noche tranquila en casa: das de comer al gato, preparas la cena, riegas las plantas. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
-1. **La casa** (unos 20 minutos, sin sustos): 25 tareas y varios minijuegos. El anfitrión puede saltarla manteniendo **Q**.
+1. **La casa** (unos 20 minutos, sin sustos): 25 tareas y varios minijuegos, en dos plantas unidas por una escalera. Cenar, lavarse los dientes, ponerse el pijama, acariciar a Michi y escribir la hoja lo hace cada jugador por su cuenta: se sigue cuando han acabado todos.
 2. **Planta baja:** coge la linterna, resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
 3. **Planta 2:** encuentra la tarjeta de la enfermera, monta la muñeca de Clara, acuéstala en su cuna y para las cajas de música.
 4. **Sótano:** abre las válvulas, prepara un sedante y quema las fotos en el incinerador.
@@ -16,7 +16,9 @@ Hay dos horas para escapar. Al terminar cada planta ganas una vida extra. Si jue
 
 Los puzles, las llaves y los objetos cambian de sitio en cada partida. Si sales, empieza la noche siguiente, más difícil. No hay última noche.
 
-La criatura ve mal, pero oye cada paso. No se la puede matar. A veces está justo detrás de la puerta que abres.
+La criatura ve mal, pero oye cada paso. No se la puede matar. A veces está justo detrás de la puerta que abres. En los pasillos hay **rejas**: ciérralas con **E** para frenarla. Da la vuelta si puede, o las golpea hasta romperlas.
+
+Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el hospital, sin la casa* en los ajustes.
 
 **Aviso:** sustos fuertes, luces parpadeantes y sangre. No apto para personas con epilepsia fotosensible.
 
@@ -47,7 +49,7 @@ El anfitrión simula la partida: si se va, la partida termina.
 | C / Ctrl | Agacharse (silencio) |
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
-| M | Mapa: puertas cerradas y paneles |
+| M | Mapa: puertas cerradas, rejas y paneles |
 | T | Escribir a los demás |
 | V | Hablar: enciende y apaga el micro |
 | E / clic derecho | Dejar un panel |

@@ -65,7 +65,7 @@ export const signTex = (txt) => canvas(512, 128, (g) => {
 });
 export const cookieTex = () => canvas(512, 512, (g) => {
   const q = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-  [[0, 255], [0.18, 250], [0.3, 170], [0.42, 128], [0.5, 142], [0.56, 92], [0.8, 52], [0.93, 20], [1, 0]].forEach(([p, v]) => q.addColorStop(p, `rgb(${v},${v},${v})`)); g.fillStyle = q; g.fillRect(0, 0, 512, 512);
+  [[0, 238], [0.18, 230], [0.32, 200], [0.44, 178], [0.52, 184], [0.62, 138], [0.8, 74], [0.93, 26], [1, 0]].forEach(([p, v]) => q.addColorStop(p, `rgb(${v},${v},${v})`)); g.fillStyle = q; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(0,0,0,${R(0.02, 0.09)})`; g.lineWidth = R(1, 7); g.beginPath(); g.arc(256 + R(-8, 8), 256 + R(-8, 8), R(20, 240), 0, 7); g.stroke(); }
 });
 export const windowTex = () => canvas(256, 384, (g) => {
