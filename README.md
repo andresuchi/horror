@@ -4,6 +4,8 @@ Juego de terror 3D cooperativo online para 1 a 4 jugadores. Se juega en el naveg
 
 **Jugar: https://andresuchi.github.io/horror/**
 
+Primero eliges chico o chica y te vistes en el armario: ropa, pelo, gorros y gafas, todo en el color que quieras. Tus amigos te ven así durante la partida, y tú ves tus manos y tus mangas.
+
 Es una noche tranquila en casa: das de comer al gato, preparas la cena, riegas las plantas. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
 1. **La casa** (unos 20 minutos, sin sustos): 25 tareas y varios minijuegos, en dos plantas unidas por una escalera. Cenar, lavarse los dientes, ponerse el pijama, acariciar a Michi y escribir la hoja lo hace cada jugador por su cuenta: se sigue cuando han acabado todos.
@@ -29,7 +31,7 @@ Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el 
 3. Ve a *Settings → Pages*, elige *Deploy from a branch*, rama `main`, carpeta `/ (root)`, y guarda.
 4. En un par de minutos estará en `https://TU-USUARIO.github.io/TU-REPO/`.
 
-`index.html` lleva el juego entero dentro: también se abre con doble clic.
+`index.html` lleva el juego dentro y `personas.js` los personajes con su ropa. Tienen que estar en la misma carpeta. También se abre con doble clic.
 
 ## Jugar online
 
@@ -65,4 +67,6 @@ npm install
 npm run build
 ```
 
-El código está en `src/` y `build.mjs` lo junta todo en `index.html`. Hecho con [Three.js](https://threejs.org) y [PeerJS](https://peerjs.com). Todo (modelos, texturas y sonido) se genera por código: no hay archivos externos.
+El código está en `src/` y `build.mjs` lo junta todo en `index.html`. Hecho con [Three.js](https://threejs.org) y [PeerJS](https://peerjs.com). La casa, el hospital, la criatura, las texturas y el sonido se generan por código.
+
+Los cuerpos, el pelo y parte de la ropa de `personas.js` salen de [MakeHuman](http://www.makehumancommunity.org), con licencia CC0. Están adaptados para el juego: huesos, tejidos, estampados y prendas nuevas.

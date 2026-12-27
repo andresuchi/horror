@@ -1,4 +1,4 @@
-// Junta todo en un solo index.html que funciona en GitHub Pages o abriéndolo directamente.
+// Junta el juego en index.html, que funciona en GitHub Pages o abriéndolo directamente con personas.js al lado.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -8,4 +8,4 @@ const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true
 const js = r.outputFiles[0].text.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--');
 writeFileSync('index.html', readFileSync('src/template.html', 'utf8').replace('/*BUNDLE*/', () => js));
 console.log('index.html', (js.length / 1024).toFixed(0) + ' KB');
-if (process.argv.includes('--serve')) createServer((q, s) => { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end(readFileSync('index.html')); }).listen(8080, () => console.log('http://localhost:8080'));
+if (process.argv.includes('--serve')) createServer((q, s) => { const js = q.url.startsWith('/personas.js'); s.setHeader('content-type', (js ? 'text/javascript' : 'text/html') + '; charset=utf-8'); s.end(readFileSync(js ? 'personas.js' : 'index.html')); }).listen(8080, () => console.log('http://localhost:8080'));
