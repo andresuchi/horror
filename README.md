@@ -18,7 +18,7 @@ Hay dos horas para escapar. Al terminar cada planta ganas una vida extra. Si jue
 
 Los puzles, las llaves y los objetos cambian de sitio en cada partida. Si sales, empieza la noche siguiente, más difícil. No hay última noche.
 
-La criatura ve mal, pero oye cada paso. No se la puede matar. A veces está justo detrás de la puerta que abres. En los pasillos hay **rejas**: ciérralas con **E** para frenarla. Da la vuelta si puede, o las golpea hasta romperlas.
+La criatura ve mal, pero oye cada paso. No se la puede matar. Si te agarra, pulsa **E** 10 veces en 5 segundos para soltarte: se queda aturdida 3 segundos. Si no llegas, te mata. A veces está justo detrás de la puerta que abres. En los pasillos hay **rejas**: ciérralas con **E** para frenarla. Da la vuelta si puede, o las golpea hasta romperlas.
 
 Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el hospital, sin la casa* en los ajustes.
 
