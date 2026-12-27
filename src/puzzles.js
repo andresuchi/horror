@@ -254,11 +254,11 @@ export const PUZ = {
   },
   // la salida: 1 2 3 8 7, las cifras de los pósteres
   teclado: {
-    name: 'SALIDA', tip: 'Escribe las cinco cifras de los pósteres, en orden.', st: 'metal',
-    make() { return { t: '', sh: 0, seen: 0 }; },
+    name: 'SALIDA', tip: '', st: 'metal',
+    make() { return { t: '', sh: 0 }; },
     press(s, k) { if (s.done || s.sh > 0) return; s.pk = k; s.pt = s.T; if (k === 'C') s.t = ''; else if (k !== 'OK' && s.t.length < 5) s.t += k; s.q.push('beep'); if (s.t.length === 5) { if (s.t === CODE) s.done = true; else { s.sh = 0.9; s.q.push('bad'); } } },
     down(s, x, y) { const k = padHit(x, y, 604, 176, 104); if (k) this.press(s, k); }, key(s, c) { const k = keyOf(c); if (k) this.press(s, k); },
-    draw(g, s, dt) { if (s.sh > 0) { s.sh -= dt; if (s.sh <= 0) s.t = ''; } const c = s.done ? '#7af08a' : s.sh > 0 ? '#ff5a48' : '#ffb84a'; rr(g, 48, 176, 508, 150, 12); g.fillStyle = '#070908'; g.fill(); g.strokeStyle = '#6d7268'; g.lineWidth = 4; g.stroke(); for (let i = 0; i < 5; i++) { const x = 108 + i * 97; text(g, s.t[i] ?? '–', x, 254, 96, s.t[i] ? c : '#3a3222', 'center', 700); } glow(g, 302, 250, 300, c, 0.16); text(g, 'Pósteres encontrados', 302, 392, 27, '#c9c2ac', 'center'); for (let i = 0; i < 5; i++) { const x = 72 + i * 97, on = s.seen >> i & 1; rr(g, x, 424, 72, 98, 4); g.fillStyle = on ? '#b5a985' : 'rgba(0,0,0,.45)'; g.fill(); g.strokeStyle = on ? '#241a12' : '#4a4e48'; g.lineWidth = 3; g.stroke(); text(g, on ? CODE[i] : '?', x + 36, 475, 58, on ? '#8c100c' : '#4a4e48', 'center', 700); } text(g, s.done ? 'ABIERTO' : s.sh > 0 ? 'CÓDIGO INCORRECTO' : s.seen === 31 ? 'Ya los tienes todos' : 'Busca los que faltan por las paredes', 302, 590, 28, c, 'center'); pad(g, s, 604, 176, 104); },
+    draw(g, s, dt) { if (s.sh > 0) { s.sh -= dt; if (s.sh <= 0) s.t = ''; } const c = s.done ? '#7af08a' : s.sh > 0 ? '#ff5a48' : '#ffb84a'; rr(g, 48, 176, 508, 150, 12); g.fillStyle = '#070908'; g.fill(); g.strokeStyle = '#6d7268'; g.lineWidth = 4; g.stroke(); for (let i = 0; i < 5; i++) { const x = 108 + i * 97; text(g, s.t[i] ?? '–', x, 254, 96, s.t[i] ? c : '#3a3222', 'center', 700); } glow(g, 302, 250, 300, c, 0.16); if (s.done || s.sh > 0) text(g, s.done ? 'ABIERTO' : 'ERROR', 302, 470, 64, c, 'center', 700); pad(g, s, 604, 176, 104); },
   },
 };
 export const TIPOS = ['radio', 'presion', 'cables', 'luces', 'cuadro', 'simon', 'candado', 'tuberias', 'laberinto', 'balanza', 'parejas', 'serie'];

@@ -196,7 +196,7 @@ export function buildWorld(scene, T) {
   const statics = []; for (const k in buckets) { const [n, zn] = k.split('|'), m = new THREE.Mesh(une(buckets[k]), mat[n]); buckets[k] = null; m.castShadow = n !== 'floor' && n !== 'ceil' && n !== 'mud' && n !== 'plank'; m.receiveShadow = true; scene.add(m); statics.push(m); (zoneX[zn] ||= []).push(m); } (zoneX.s ||= []).push(wm2);
 
   // ---- calcomanías
-  const dmat = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.35, ...o });
+  const dmat = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.42, ...o });
   const pl = new THREE.PlaneGeometry(1, 1), dec = (m, x, y, z, w, h, ry, flat) => { const q = new THREE.Mesh(pl, m); q.position.set(x, y, z); if (flat) { q.rotation.set(-Math.PI / 2, 0, ry); } else q.rotation.y = ry; q.scale.set(w, h, 1); q.receiveShadow = true; scene.add(q); (zoneX[zone(x, z)] ||= []).push(q); if (!flat) busy.push([x, z]); return q; };
   const b1 = dmat(TX.bloodTex(false)), b2 = dmat(TX.bloodTex(true)), dr = dmat(TX.dragTex()), hd = dmat(TX.handTex()), pa = dmat(TX.paperTex(), { roughness: 0.95 });
   for (const [x, z, s] of [...stains, [4.5, 5, 2], [28.4, 22, 2.4], [18, 16.6, 2], [47.8, 17.6, 2], [40, 28, 1.6], [13, 35, 1.8], [2, 16, 1.9], [28, 34.6, 1.6]]) dec(b1, x, 0.006, z, s, s, r() * 6, true);

@@ -9,10 +9,10 @@ Primero eliges chico o chica y te vistes en el armario: ropa, pelo, gorros y gaf
 Es una noche tranquila en casa: das de comer al gato y lo acaricias, te pones el pijama. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
 1. **La casa** (unos 3 minutos, sin sustos): lee la nota, da de comer a Michi, acarícialo, lávate los dientes, ponte el pijama y escribe la hoja. Acariciar a Michi, los dientes, el pijama y la hoja los hace cada jugador por su cuenta: se sigue cuando han acabado todos.
-2. **Planta baja:** coge la linterna, resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
+2. **Planta baja:** resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
 3. **Planta 2:** encuentra la tarjeta de la enfermera, monta la muñeca de Clara, acuéstala en su cuna y para las cajas de música.
 4. **Sótano:** abre las válvulas, prepara un sedante y quema las fotos en el incinerador.
-5. **La salida:** vuelve a subir y corre. El código está en cinco pósteres: planta baja, alcantarillas, planta 2 y sótano.
+5. **La salida:** vuelve a subir y corre. La puerta pide un código y nadie te lo va a decir.
 
 Hay dos horas para escapar. Al terminar cada planta ganas una vida extra. Si juegas solo, la partida se guarda y puedes continuarla otro día.
 
