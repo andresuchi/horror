@@ -6,9 +6,9 @@ Juego de terror 3D cooperativo online para 1 a 4 jugadores. Se juega en el naveg
 
 Primero eliges chico o chica y te vistes en el armario: ropa, pelo, gorros y gafas, todo en el color que quieras. Tus amigos te ven así durante la partida, y tú ves tus manos y tus mangas.
 
-Es una noche tranquila en casa: das de comer al gato, preparas la cena, riegas las plantas. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
+Es una noche tranquila en casa: das de comer al gato y lo acaricias, te pones el pijama. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
-1. **La casa** (unos 20 minutos, sin sustos): 26 tareas y varios minijuegos, en dos plantas unidas por una escalera. Cenar, lavarse los dientes, ponerse el pijama, acariciar a Michi y escribir la hoja lo hace cada jugador por su cuenta: se sigue cuando han acabado todos.
+1. **La casa** (unos 3 minutos, sin sustos): lee la nota, da de comer a Michi, acarícialo, lávate los dientes, ponte el pijama y escribe la hoja. Acariciar a Michi, los dientes, el pijama y la hoja los hace cada jugador por su cuenta: se sigue cuando han acabado todos.
 2. **Planta baja:** coge la linterna, resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
 3. **Planta 2:** encuentra la tarjeta de la enfermera, monta la muñeca de Clara, acuéstala en su cuna y para las cajas de música.
 4. **Sótano:** abre las válvulas, prepara un sedante y quema las fotos en el incinerador.
@@ -35,6 +35,8 @@ Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el 
 
 ## Jugar online
 
+- **Cada cosa es de quien la coge:** si un amigo coge la llave, la usa él. Mirándole de cerca, mantén **E** para darle lo que llevas. Si se va o muere, puede usarla cualquiera.
+- No hay mapa ni pistas: en pantalla sale qué hay que hacer, pero el sitio lo buscáis vosotros.
 - **Partida rápida:** te mete en una sala pública o abre una si no hay nadie.
 - **Crear sala privada:** pulsa *Copiar invitación* y pasa el enlace.
 - Se puede entrar con la partida empezada. Las tareas, las llaves y el código son de todo el equipo.
@@ -61,7 +63,6 @@ La pantalla sigue enseñando los puntos que tiene: ninguna muestra 120K. Lo que 
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
 | Ratón, de la cabeza a la cola | Acariciar a Michi (E para dejarlo) |
-| M | Mapa: puertas cerradas, rejas y paneles |
 | T | Escribir a los demás |
 | V | Hablar: enciende y apaga el micro |
 | E / clic derecho | Dejar un panel |
