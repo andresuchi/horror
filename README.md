@@ -59,7 +59,7 @@ La pantalla sigue enseñando los puntos que tiene: ninguna muestra 120K. Lo que 
 |---|---|
 | WASD | Moverse |
 | Mayús | Correr (hace ruido) |
-| C / Ctrl | Agacharse (silencio) |
+| C | Agacharse (silencio) |
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
 | Ratón, de la cabeza a la cola | Acariciar a Michi (E para dejarlo) |

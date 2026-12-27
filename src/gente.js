@@ -1,5 +1,7 @@
 // Gente de verdad: cuerpos, ropa y pelo de MakeHuman (CC0), con todos los colores a elegir
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 let G = null, ini = null; // datos ya abiertos
 export const hayGente = () => !!G;
@@ -24,6 +26,7 @@ export const ROPA = {
   cabeza: [['', 'Nada'], ['gorra', 'Gorra'], ['lana', 'Gorro de lana'], ['noel', 'Gorro de Navidad'], ['fedora', 'Sombrero'], ['cascos', 'Cascos']],
   gafas: [['', 'Nada'], ['gafas', 'Gafas'], ['sol', 'Gafas de sol']],
 };
+export const DISFRAZ = ['Normal', 'El Protanto'];
 export const PATRON = ['Liso', 'Rayas', 'Rayas verticales', 'Cuadros', 'Lunares', 'Estrellas', 'Camuflaje', 'Degradado', 'Corazones', 'Navidad', 'Rombos', 'Mitad y mitad', 'Mangas de otro color'];
 export const DIBUJO = ['Ninguno', 'Michi', 'Calavera', 'Estrella', 'Corazón', 'Rayo', 'Sonrisa', 'Número', 'HORROR'];
 // prendas que comparten patrón con otra pero son de otra tela
@@ -31,12 +34,12 @@ const CORTE = { deporte: 'camiseta', polar: 'sudadera', cuero: 'chaqueta', vaque
 const TEJ = { tirantes: 0, camisac: 5, deporte: 4, polar: 2, chaleco: 4, cuero: 3, vaquera: 1, abrigo: 6, vestidol: 5, pana: 2, cuerop: 3, futbol: 4, piratas: 4, pijama: 5, faldavaq: 1, largaf: 5, zapato5: 3, zapato6: 3, lona: 5, agua: 7, pantuflas: 2, calcetin: 2, camiseta: 0, ancha: 0, larga: 0, camisa: 5, sudadera: 0, jersey: 2, chaqueta: 5, plumas: 4, traje: 6, peto: 1, vestido: 5, vaqueros: 1, chandal: 0, pantalon: 6, bermudas: 6, cortos: 1, falda: 6, vuelo: 5, mallas: 4, culote: 0, zapato1: 3, zapato2: 3, zapato3: 3, botas: 3, gorra: 5, lana: 2, noel: 2, fedora: 6, cascos: 7, gafas: 7, sol: 7 };
 const SEXOS = new Set(['tirantes', 'camisac', 'camiseta', 'camisa', 'vaqueros', 'chandal', 'gorra', 'lana', 'noel', 'cascos', 'gafas', 'sol']), CORTAS = new Set(['falda', 'vuelo', 'faldavaq', 'largaf']);
 export const CON_DIBUJO = ['camiseta', 'ancha', 'larga', 'sudadera', 'jersey', 'vestido', 'tirantes', 'deporte', 'polar', 'vestidol'];
-export const BASE = { s: 1, c: 0, p: '#d9a47f', o: '#5a7f9c', h: 1, hc: '#3a2418', a: [0, '#2f6fb0', '#f2f2ee', 0], d: 0, b: [0, '#35557f', '#d8d8d8', 0], z: [0, '#e8e8e6', '#f0f0ee', 0], g: [0, '#b8302a', '#f2efe6', 0], f: [0, '#1c1c1e', '#20242a', 0] };
+export const BASE = { s: 1, c: 0, p: '#d9a47f', o: '#5a7f9c', h: 1, hc: '#3a2418', a: [0, '#2f6fb0', '#f2f2ee', 0], d: 0, b: [0, '#35557f', '#d8d8d8', 0], z: [0, '#e8e8e6', '#f0f0ee', 0], g: [0, '#b8302a', '#f2efe6', 0], f: [0, '#1c1c1e', '#20242a', 0], k: [0, '#f0ae78', '#80593c'] };
 const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d), ent = (v, n, d = 0) => (Number.isInteger(v) && v >= 0 && v < n ? v : d);
 // lo que llega de otro jugador se revisa siempre
 export function limpiaLook(l) {
   const q = l && typeof l === 'object' ? l : {}, r = { s: ent(q.s, 2, 1), c: ent(q.c, 4), p: hex(q.p, BASE.p), o: hex(q.o, BASE.o), h: ent(q.h, ROPA.pelo.length, 1), hc: hex(q.hc, BASE.hc), d: ent(q.d, DIBUJO.length) };
-  for (const [k, n] of [['a', 'arriba'], ['b', 'abajo'], ['z', 'pies'], ['g', 'cabeza'], ['f', 'gafas']]) { const v = Array.isArray(q[k]) ? q[k] : []; r[k] = [ent(v[0], ROPA[n].length), hex(v[1], BASE[k][1]), hex(v[2], BASE[k][2]), ent(v[3], PATRON.length)]; } return r;
+  for (const [k, n] of [['a', 'arriba'], ['b', 'abajo'], ['z', 'pies'], ['g', 'cabeza'], ['f', 'gafas']]) { const v = Array.isArray(q[k]) ? q[k] : []; r[k] = [ent(v[0], ROPA[n].length), hex(v[1], BASE[k][1]), hex(v[2], BASE[k][2]), ent(v[3], PATRON.length)]; } const k = Array.isArray(q.k) ? q.k : []; r.k = [ent(k[0], DISFRAZ.length), hex(k[1], BASE.k[1]), hex(k[2], BASE.k[2])]; return r;
 }
 const AL = (l) => l[(Math.random() * l.length) | 0];
 export const PALETA = ['#f4f4f0', '#c9c9c4', '#8a8d90', '#4a4d52', '#1d1e21', '#7a1f1c', '#c8302a', '#e8642a', '#f0a02c', '#f4d03c', '#9cc53a', '#3f8f45', '#1f5a3a', '#2fa9a0', '#5ac4e8', '#2f6fb0', '#1f3a78', '#5a3a9c', '#9a4ac0', '#e07ab8', '#f4b8cc', '#8a5a34', '#c8a070', '#e8dcc0'];
@@ -186,20 +189,47 @@ function matOjos(l) {
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), EU = new THREE.Euler(), UNO = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
 const base = (M, u, h) => { v4.copy(h).addScaledVector(u, -h.dot(u)).normalize(); v5.crossVectors(u, v4); return M.makeBasis(u, v4, v5); };
 const lerp = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sua = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+// el Protanto: cuerpo de caja con tapa, tres pinchos delante, brazos y piernas de bloque
+const PA = 0.8, PH = 0.98, PF = 0.66; let GC = null;
+function caraTx(tapa, cara) { // en grises: el color lo pone cada uno
+  const c = document.createElement('canvas'); c.width = 512; c.height = cara ? 640 : 512; const g = c.getContext('2d'), w = 512, h = c.height, q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#fff'); q.addColorStop(0.55, '#f2f2f2'); q.addColorStop(1, '#8a837c'); g.fillStyle = q; g.fillRect(0, 0, w, h); const e = g.createRadialGradient(w * 0.42, h * 0.36, 60, w / 2, h / 2, w * 0.85); e.addColorStop(0, 'rgba(255,255,255,.35)'); e.addColorStop(1, 'rgba(70,40,20,.42)'); g.fillStyle = e; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(60,30,10,.06)'; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 1.5); }
+  if (tapa) { const y = h * tapa, k = g.createLinearGradient(0, 0, w, 0); k.addColorStop(0, 'rgba(255,255,255,.75)'); k.addColorStop(1, 'rgba(255,250,240,.4)'); g.fillStyle = k; g.fillRect(0, 0, w, y); g.fillStyle = '#4d382b'; g.fillRect(0, y - 5, w, 10); }
+  g.strokeStyle = '#4d382b'; g.lineWidth = cara ? 20 : 34; g.strokeRect(0, 0, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const PL = '#f0ae78', nx = (g) => (g.index ? g.toNonIndexed() : g), tinta = (g, c) => { const q = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) q.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return nx(g); };
+function geoCubo() {
+  if (GC) return GC; const C = PF / 2, k = (g, x, y, z) => g.translate(x, y, z), caja = (w, h, d, q = 0.018) => new RoundedBoxGeometry(w, h, d, 3, q), pin = [], bor = [], det = [];
+  for (const [x, h, a] of [[-0.115, 0.27, 0.07], [0, 0.33, 0], [0.115, 0.27, -0.07]]) for (const b of [0, 1]) { const g = nx(k(new THREE.ConeGeometry(0.071 + b * 0.014, h + b * 0.05, 20, 1), 0, h / 2 - (b ? 0.004 : 0), 0).rotateZ(a)); k(g, x, PH / 2 - 0.15, C + 0.012); (b ? bor : pin).push(g); }
+  const mitad = (R, f) => { const q = new THREE.Shape(); q.moveTo(-R, 0); q.lineTo(R, 0); q.bezierCurveTo(R * 0.72, -R * f, -R * 0.72, -R * f, -R, 0); return q; }, plano = (q, z, e, c) => tinta(k(new THREE.ExtrudeGeometry(q, { depth: e, bevelEnabled: false, curveSegments: 24 }), 0, 0, C + z), c);
+  for (const s of [-1, 1]) { const x = s * 0.17, y = 0.02, o = (R, sy, z, dx, dy, dz, c, ...a) => det.push(tinta(k(new THREE.SphereGeometry(R, 30, 22, ...a).scale(1, sy, z), x + dx, y + dy, C + dz), c)); o(0.1, 1.1, 0.16, 0, 0, 0, '#5a3820'); o(0.088, 1.11, 0.27, 0, 0, 0.002, '#fbfaf8'); o(0.0905, 1.115, 0.3, 0, 0, 0.002, '#f09a55', 0, Math.PI * 2, 0, Math.PI * 0.44); o(0.041, 1.12, 0.32, -0.004, -0.02, 0.019, '#23123f'); o(0.015, 1, 0.5, -0.016, -0.034, 0.029, '#ffffff'); }
+  for (const g of [plano(mitad(0.172, 0.92), 0, 0.006, '#5a3820'), plano(mitad(0.155, 0.88), 0, 0.0085, '#6e1d2e')]) det.push(k(g, 0, -0.2, 0)); det.push(tinta(k(new THREE.SphereGeometry(0.05, 22, 14).scale(1, 0.42, 0.12), 0, -0.278, C + 0.009), '#ff8a94'));
+  const cu = caja(PA, PH, PF, 0.022); return (GC = { cu, br: k(caja(0.1, 0.13, 0.13), 0.04, 0, 0), ma: k(caja(0.15, 0.25, 0.2), 0.155, 0, 0), pi: caja(0.21, 0.42, 0.24), fa: caja(0.075, 0.24, 0.075, 0.012), fm: caja(0.115, 0.14, 0.115, 0.014), pin: mergeGeometries(pin), bor: mergeGeometries(bor.map((g) => g)), det: mergeGeometries(det), tx: [caraTx(0.265, 1), caraTx(0, 0)] });
+}
+function cubo(l) {
+  const A = geoCubo(), G2 = new THREE.Group(), T = [], M = (o) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.75, ...o }); T.push(m); return m; }, lis = M({ color: l.k[1], map: A.tx[1] }), con = M({ color: l.k[1], map: A.tx[0] }), pon = (p, g, m) => { const q = new THREE.Mesh(g, m); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
+  pon(G2, A.cu, [con, con, M({ color: l.k[1] }), lis, con, con]); pon(G2, A.pin, M({ color: l.k[2], roughness: 0.6 })); pon(G2, A.bor, M({ color: 0x35200f, side: THREE.BackSide })).castShadow = false; pon(G2, A.det, M({ vertexColors: true, roughness: 0.28 }));
+  const br = [1, -1].map((s) => { const b = new THREE.Group(); b.position.set(s * PA / 2, -0.01, 0); b.rotation.y = s < 0 ? Math.PI : 0; pon(b, A.br, lis); pon(b, A.ma, con); G2.add(b); return b; }), pi = [1, -1].map((s) => { const b = new THREE.Group(), q = pon(b, A.pi, lis); q.position.set(s * 0.09, 0.13, 0.03); return b; }); return { g: G2, br, pi, T };
+}
 export class Persona {
   constructor(look, { brazos = false } = {}) { this.brazos = brazos; this.g = new THREE.Group(); this.g.userData.persona = this; this.mallas = []; this.f = 0; this.t = Math.random() * 9; this.vel = 0; this.ag = 0; this.ca = 0; this.hab = 0; this.pa = 2; this.pis = [{}, {}]; this.look(look); }
   look(l) {
-    l = limpiaLook(l); this.l = l; const F = (this.F = forma(l.s, l.c)), H = G.c.huesos, I = (this.I = G.ids); for (const m of this.mallas) { this.g.remove(m); if (!m.userData.fija) m.material.dispose(); if (m.userData.geo) m.geometry.dispose(); } this.mallas = [];
+    l = limpiaLook(l); this.l = l; const F = (this.F = forma(l.s, l.c)), H = G.c.huesos, I = (this.I = G.ids); for (const m of this.mallas) { this.g.remove(m); if (!m.userData.fija) m.material.dispose(); if (m.userData.geo) m.geometry.dispose(); } this.mallas = []; this.sinCubo();
     if (!this.B) { this.B = H.map((h) => { const b = new THREE.Bone(); b.name = h[0]; return b; }); H.forEach((h, i) => (h[1] < 0 ? this.g : this.B[h[1]]).add(this.B[i])); }
     H.forEach((h, i) => { this.B[i].position.copy(F.J[i]); if (h[1] >= 0) this.B[i].position.sub(F.J[h[1]]); this.B[i].quaternion.identity(); }); const inv = F.J.map((p) => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z)); if (this.sk) { this.sk.boneInverses.forEach((m, i) => m.copy(inv[i])); } else this.sk = new THREE.Skeleton(this.B, inv);
-    this.W = H.map(() => new THREE.Quaternion()); this.P = H.map(() => new THREE.Vector3()); this.medidas(); const li = puesto(l), largo = li.some((q) => ['vaqueros', 'chandal', 'pantalon', 'mallas', 'peto'].includes(CORTE[q[0]] || q[0])), tapa = new Uint8Array(19160), ca = ROPA.cabeza[l.g[0]][0], go = ['gorra', 'lana', 'noel', 'fedora'].includes(ca), BZ = this.brazos;
+    this.W = H.map(() => new THREE.Quaternion()); this.P = H.map(() => new THREE.Vector3()); this.medidas(); const cu = !!l.k[0], li = cu ? [] : puesto(l), largo = li.some((q) => ['vaqueros', 'chandal', 'pantalon', 'mallas', 'peto'].includes(CORTE[q[0]] || q[0])), tapa = new Uint8Array(19160), ca = ROPA.cabeza[l.g[0]][0], go = ['gorra', 'lana', 'noel', 'fedora'].includes(ca), BZ = this.brazos;
     const malla = (geo, mat, o = {}) => { const m = new THREE.SkinnedMesh(geo, mat); m.bind(this.sk, UNOM); m.castShadow = !o.sinSombra && !BZ; m.receiveShadow = true; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.6); m.frustumCulled = !BZ; m.userData.geo = !!o.geo; if (o.orden) m.renderOrder = o.orden; this.g.add(m); this.mallas.push(m); return m; };
     const soloBrazos = (r) => { const ix = caras(r, null, true); if (!ix.length) return null; const g = r.g.clone(); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g; };
     for (const [id, n, A, B2, pat, d] of li) { const r = pieza(n, F), e = r.d; if (e.tapa) { const b = toma(e.tapa); for (let i = 0; i < 19158; i++) if (b[i >> 3] >> (i & 7) & 1) tapa[i] = 1; } let g = r.g, pr = BZ; if (id === 'gafas' && !BZ) { g = r.g.clone(); g.setIndex(new THREE.BufferAttribute(caras(r, null, false, [3]), 1)); pr = 1; } if (e.suela && largo && !BZ) { g = r.g.clone(); g.setIndex(new THREE.BufferAttribute(caras(r, null, false, [2, 6]), 1)); pr = 1; } if (BZ) { if (e.rig !== undefined || e.suela || !(g = soloBrazos(r))) continue; } const mt = malla(g, matTela({ t: e.tx ? textura(e.tx) : null, A, B: B2, pat, tej: TEJ[id], e: d ? dibujo(d, B2) : null, ey: id === 'vestido' || id === 'vestidol' || (SEXOS.has(id) && !l.s) ? 3.45 : 4.55 }), { geo: pr }).material; if (id === 'culote') { mt.polygonOffset = true; mt.polygonOffsetFactor = 2; mt.polygonOffsetUnits = 2600; } }
-    if (!BZ) { const cb = pieza('cuerpo', F), g = cb.g.clone(); g.setIndex(new THREE.BufferAttribute(caras(cb, tapa), 1)); malla(g, matPiel(l, l.s), { geo: 1 }); malla(pieza('ojos', F).g, matOjos(l), { sinSombra: 1 }); const ce = l.s ? [5, 1][l.c % 2] : [1, 10][l.c % 2]; malla(pieza('ceja' + ce, F).g, matPelo(l, 'ceja' + ce, true, 0.55), { sinSombra: 1, orden: 2 }); const pe = l.s ? 1 : 3; malla(pieza('pest' + pe, F).g, matPelo({ hc: '#0c0a09' }, 'pest' + pe, true, 1), { sinSombra: 1, orden: 2 }); const h = ROPA.pelo[l.h][0]; if (h) { const g2 = pieza(h, F, go).g; malla(g2, matPelo(l, h, false)); malla(g2, matPelo(l, h, true), { sinSombra: 1, orden: 1 }); } }
+    if (cu) { // el Protanto no lleva cuerpo debajo
+      const q = (this.cubo = cubo(l)), pg = (b, o) => { this.B[I[b]].add(o); (q.ex ||= []).push(o); };
+      if (!BZ) { pg('cadera', q.g); q.g.position.set(-F.J[I.cadera].x, 0.36 + PH / 2 - F.J[I.cadera].y, -F.J[I.cadera].z); for (const [i, s] of ['L', 'R'].entries()) { q.pi[i].position.y = 0.08 - F.J[I['pie' + s]].y; pg('pie' + s, q.pi[i]); } }
+      else { const A = geoCubo(); for (const s of 'LR') for (const [h, g, d, x] of [['ante2', A.fa, this.M[s].f, 0.03], ['mano', A.fm, this.M[s].de, 0.055]]) { const m = new THREE.Mesh(g, q.T[h === 'mano' ? 1 : 0]); m.frustumCulled = false; m.receiveShadow = true; m.quaternion.setFromUnitVectors(Y, d); m.position.copy(d).multiplyScalar(x); pg(h + s, m); } }
+    } else if (!BZ) { const cb = pieza('cuerpo', F), g = cb.g.clone(); g.setIndex(new THREE.BufferAttribute(caras(cb, tapa), 1)); malla(g, matPiel(l, l.s), { geo: 1 }); malla(pieza('ojos', F).g, matOjos(l), { sinSombra: 1 }); const ce = l.s ? [5, 1][l.c % 2] : [1, 10][l.c % 2]; malla(pieza('ceja' + ce, F).g, matPelo(l, 'ceja' + ce, true, 0.55), { sinSombra: 1, orden: 2 }); const pe = l.s ? 1 : 3; malla(pieza('pest' + pe, F).g, matPelo({ hc: '#0c0a09' }, 'pest' + pe, true, 1), { sinSombra: 1, orden: 2 }); const h = ROPA.pelo[l.h][0]; if (h) { const g2 = pieza(h, F, go).g; malla(g2, matPelo(l, h, false)); malla(g2, matPelo(l, h, true), { sinSombra: 1, orden: 1 }); } }
     else { const cb = pieza('cuerpo', F), g = cb.g.clone(); g.setIndex(new THREE.BufferAttribute(caras(cb, tapa, true), 1)); malla(g, matPiel(l, l.s), { geo: 1 }); }
     this.clave = JSON.stringify(l); return this;
   }
+  sinCubo() { if (!this.cubo) return; for (const m of this.cubo.T) m.dispose(); for (const o of this.cubo.ex || []) o.removeFromParent(); this.cubo = null; }
   // medidas y ejes de reposo para doblar brazos, piernas y dedos
   medidas() {
     const J = this.F.J, I = this.I, D = (a, b) => new THREE.Vector3().subVectors(J[I[b]], J[I[a]]), n = (v) => v.clone().normalize(); this.M = {}; for (const s of 'LR') {
@@ -239,17 +269,18 @@ export class Persona {
       const mt = v3.set(po.x * lerp(0.66, 0.5, mv) + sg * (0.02 + ag * 0.05), po.y + y * mv, po.z + z + (sg * 0.03 + ag * sg * 0.12) * (1 - mv)); this.pierna(s, new THREE.Vector3().copy(mt), v4.set(sg * (0.1 + ag * 0.25), 0, 1), qb.setFromEuler(EU.set(pe * mv, sg * lerp(0.16, 0.05, mv), 0, 'YXZ')).clone(), pu * mv);
       // brazo: balanceo contrario a la pierna, o linterna por delante
       this.hu('clav' + s, qa.setFromEuler(EU.set(0, 0, sg * (res * 0.012 - 0.15), 'YXZ'))); const h = this.sitio('braz' + s).clone(), M = this.M[s], q = this.W[I.pecho], bal = S(f + (i ? 0 : Math.PI)) * mv, fl = lerp(0.24, 1.45, cor), an = bal * lerp(0.42, 0.85, cor) - 0.03 + ag * 0.35, me = new THREE.Vector3(sg * (0.1 + ag * 0.05) + sg * cor * -0.05, -Co(an), S(an)).multiplyScalar(M.a * 0.99), fd = new THREE.Vector3(-sg * (0.02 + cor * 0.32) + sg * 0.03, -Co(an + fl + Math.max(0, bal) * 0.3), S(an + fl + Math.max(0, bal) * 0.3)).normalize(); me.addScaledVector(fd, M.b); let meta = me.applyQuaternion(q).add(h), polo = new THREE.Vector3(sg * 0.35, -0.1, -1).applyQuaternion(q), de = fd.clone().add(v1.set(sg * -0.02, -0.12, 0.05)).normalize(), pa = new THREE.Vector3(-sg, 0, 0.12 + 0.15 * (1 - cor)), cu = [0.3 + cor * 0.3, 0.34 + cor * 0.8, 0.4 + cor * 0.8, 0.46 + cor * 0.8, 0.5 + cor * 0.8]; de.applyQuaternion(q); pa.applyQuaternion(q);
+      if (this.cubo) { const b = this.cubo.br[i]; b.rotation.z = -0.06 + S(t * 1.6 + i) * 0.035 + Math.abs(bal) * 0.12; b.rotation.y = (i ? Math.PI : 0) - bal * 0.45; const y = 1 - ag * 0.62, c = this.cubo.pi[i].children[0]; c.scale.y = y; c.position.y = 0.21 * y - 0.08; c.position.z = 0.03 - sg * ag * 0.13; }
       if (s === 'R' && this.li > 0.01) { const l = this.li, dy = pitch, c = Math.cos(dy), m = new THREE.Vector3(-0.13, -0.18 + S(dy) * 0.34 + S(f * 2) * 0.008 * mv, 0.34 * c + 0.05).applyQuaternion(qa.setFromAxisAngle(Y, 0)).add(h); m.y = lerp(m.y, h.y - 0.2 + S(dy) * 0.34, 0.6); meta.lerp(m, l); polo.lerp(v1.set(-0.7, -1, -0.2), l); de.lerp(v1.set(-0.55, 0.42 * c + 0.1, 0.6), l).normalize(); pa.lerp(v1.set(-0.5, -0.35, -0.5), l).normalize(); cu = cu.map((x, j) => lerp(x, [0.75, 1.12, 1.18, 1.2, 1.22][j], l)); }
       if (pose?.[s]) { const p = pose[s], l = p.k ?? 1; meta.lerp(v1.copy(p.m), l); polo.lerp(v1.copy(p.p || v2.set(sg * 0.6, -1, -0.3)), l); de.lerp(v1.copy(p.d), l).normalize(); pa.lerp(v1.copy(p.a), l).normalize(); cu = cu.map((x, j) => lerp(x, p.c[j], l)); }
       this.brazo(s, meta, polo, de, pa); this.dedos(s, cu, 0.05);
     }
     this.aplica(); const d = this.ca; this.B[C0].parent.children[0]; if (d > 0.001) { // caída: boca arriba, un poco de lado
-      const g = this.B[C0]; qa.setFromAxisAngle(X, -Math.PI / 2 * d); qb.setFromAxisAngle(Y, 0.18 * d); g.quaternion.premultiply(qa).multiply(qb); g.position.applyQuaternion(qa); g.position.y += 0.13 * d; g.position.z += 0.5 * d; }
+      const g = this.B[C0]; qa.setFromAxisAngle(X, -Math.PI / 2 * d); qb.setFromAxisAngle(Y, 0.18 * d); g.quaternion.premultiply(qa).multiply(qb); g.position.applyQuaternion(qa); g.position.y += (this.cubo ? 0.36 : 0.13) * d; g.position.z += 0.5 * d; }
   }
   cara(dt) { // parpadeo, mirada y boca al hablar
     this.pa -= dt; if (this.pa < 0) this.pa = 1.8 + Math.random() * 3.6; const c = this.pa < 0.16 ? 1 - Math.abs(this.pa - 0.08) / 0.08 : 0; this.mx = this.mx || 0; if (Math.random() < dt * 0.5) this.mx = (Math.random() - 0.5) * 0.3; this.mxx = (this.mxx || 0) + (this.mx - (this.mxx || 0)) * Math.min(1, dt * 18); for (const s of 'LR') { this.hu('ojo' + s, qa.setFromEuler(EU.set(0, this.mxx, 0))); this.hu('par' + s, qa.setFromAxisAngle(X, c * 0.5)); } this.hu('boca', qa.setFromAxisAngle(X, 0.13 * this.hab * (0.55 + 0.45 * Math.sin(this.t * 19)))); }
   luz(k) { for (const m of this.mallas) { const u = m.material.userData.u; if (u?.kL) u.kL.value = k; if (u?.rel) u.rel.value = 0.22; } }
-  quita() { for (const m of this.mallas) { m.material.dispose(); if (m.userData.geo) m.geometry.dispose(); } this.sk?.dispose(); this.g.removeFromParent(); }
+  quita() { for (const m of this.mallas) { m.material.dispose(); if (m.userData.geo) m.geometry.dispose(); } this.sinCubo(); this.sk?.dispose(); this.g.removeFromParent(); }
 }
 const UNOM = new THREE.Matrix4();
 export const texturasListas = () => Promise.all([...TX.values()].map((t) => t.userData.p));
