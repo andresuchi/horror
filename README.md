@@ -8,7 +8,7 @@ Primero eliges chico o chica y te vistes en el armario: ropa, pelo, gorros y gaf
 
 Es una noche tranquila en casa: das de comer al gato, preparas la cena, riegas las plantas. Escribes lo que harás mañana. Entonces llaman a la puerta, y despiertas en un hospital abandonado.
 
-1. **La casa** (unos 20 minutos, sin sustos): 25 tareas y varios minijuegos, en dos plantas unidas por una escalera. Cenar, lavarse los dientes, ponerse el pijama, acariciar a Michi y escribir la hoja lo hace cada jugador por su cuenta: se sigue cuando han acabado todos.
+1. **La casa** (unos 20 minutos, sin sustos): 26 tareas y varios minijuegos, en dos plantas unidas por una escalera. Cenar, lavarse los dientes, ponerse el pijama, acariciar a Michi y escribir la hoja lo hace cada jugador por su cuenta: se sigue cuando han acabado todos.
 2. **Planta baja:** coge la linterna, resuelve los paneles para conseguir llaves, reúne los cinco fusibles y baja las tres palancas. Vuelve la corriente al ascensor.
 3. **Planta 2:** encuentra la tarjeta de la enfermera, monta la muñeca de Clara, acuéstala en su cuna y para las cajas de música.
 4. **Sótano:** abre las válvulas, prepara un sedante y quema las fotos en el incinerador.
@@ -42,6 +42,15 @@ Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el 
 
 El anfitrión simula la partida: si se va, la partida termina.
 
+## Gráficos
+
+En *Ajustes → Gráficos* hay seis niveles. En los dos últimos cada fotograma se dibuja movido una fracción de punto y se suma a los anteriores:
+
+- **Hiper 10K:** hasta 32 muestras por punto. En una pantalla de 1920 puntos de ancho equivale a dibujar unos 10.800.
+- **Ultra 120K HD:** hasta 4.096 muestras por punto cuando te quedas quieto. Equivale a dibujar 122.880 puntos de ancho.
+
+La pantalla sigue enseñando los puntos que tiene: ninguna muestra 120K. Lo que se gana es nitidez, bordes limpios y sombras suaves. Si la gráfica no llega, el juego baja solo la resolución interna.
+
 ## Controles
 
 | Tecla | Acción |
@@ -51,6 +60,7 @@ El anfitrión simula la partida: si se va, la partida termina.
 | C / Ctrl | Agacharse (silencio) |
 | F | Linterna |
 | E / clic | Coger, abrir y usar. Mantener para acciones largas |
+| Ratón, de la cabeza a la cola | Acariciar a Michi (E para dejarlo) |
 | M | Mapa: puertas cerradas, rejas y paneles |
 | T | Escribir a los demás |
 | V | Hablar: enciende y apaga el micro |

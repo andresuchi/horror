@@ -155,12 +155,12 @@ function matTela(o) {
   }; m.customProgramCacheKey = () => 'tela' + (o.ey ?? 4.35).toFixed(2); return m;
 }
 function matPiel(l, s) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.55 }), U = (m.userData.u = { tP: { value: textura('piel' + s, 'color') }, tC: { value: textura('cuero' + s, 'color') }, cP: { value: new THREE.Color(l.p) }, cH: { value: new THREE.Color(l.hc) }, kL: { value: 1 }, dens: { value: l.h ? 0.9 : 0.42 } });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.55 }), U = (m.userData.u = { tP: { value: textura('piel' + s, 'color') }, tC: { value: textura('cuero' + s, 'color') }, cP: { value: new THREE.Color(l.p) }, cH: { value: new THREE.Color(l.hc) }, kL: { value: 1 }, rel: { value: 1 }, dens: { value: l.h ? 0.9 : 0.42 } });
   m.onBeforeCompile = (q) => {
     Object.assign(q.uniforms, U); q.vertexShader = 'varying vec2 vG;varying vec3 vO;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=vec2(uv.x,1.-uv.y);vO=position;');
-    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tP,tC;uniform vec3 cP,cH;uniform float dens,kL;varying vec2 vG;varying vec3 vO;\n' + RUIDO).replace('#include <map_fragment>', 'vec3 tp=texture2D(tP,vG).rgb*2.;float cu=texture2D(tC,vG).r*dens;vec3 cc=cP*pow(max(tp,vec3(0.)),vec3(1.18));cc*=.93+.14*fb(vG*260.);cc=mix(cc,cH*.55+cP*.05,smoothstep(.15,.85,cu)*.92);diffuseColor.rgb=cc*kL;')
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tP,tC;uniform vec3 cP,cH;uniform float dens,kL,rel;varying vec2 vG;varying vec3 vO;\n' + RUIDO).replace('#include <map_fragment>', 'vec3 tp=texture2D(tP,vG).rgb*2.;float cu=texture2D(tC,vG).r*dens;vec3 cc=cP*pow(max(tp,vec3(0.)),vec3(1.18));cc*=.93+.14*fb(vG*260.);cc=mix(cc,cH*.55+cP*.05,smoothstep(.15,.85,cu)*.92);diffuseColor.rgb=cc*kL;')
       .replace('#include <roughnessmap_fragment>', 'float por=fb(vG*900.);float roughnessFactor=mix(.62,.46,por)+cu*.3;')
-      .replace('#include <normal_fragment_maps>', `{${BUMP} float k=clamp(1.-(fwidth(vG.x)+fwidth(vG.y))*420.,0.,1.);if(k>0.){vec2 g=vG*900.;float h0=fb(g),hx=fb(g+dFdx(g))-h0,hy=fb(g+dFdy(g))-h0;normal=normalize(abs(dt_)*normal-sign(dt_)*(hx*R1+hy*R2)*.0005*k);}}`)
+      .replace('#include <normal_fragment_maps>', `{${BUMP} float k=clamp(1.-(fwidth(vG.x)+fwidth(vG.y))*420.,0.,1.);if(k>0.){vec2 g=vG*900.;float h0=fb(g),hx=fb(g+dFdx(g))-h0,hy=fb(g+dFdy(g))-h0;normal=normalize(abs(dt_)*normal-sign(dt_)*(hx*R1+hy*R2)*.0005*rel*k);}}`)
       .replace('#include <opaque_fragment>', '{float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.5);outgoingLight+=reflectedLight.directDiffuse*vec3(.24,.05,.02)*fr+reflectedLight.indirectDiffuse*vec3(.25,.1,.06)*fr;}\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'piel'; return m;
 }
@@ -243,7 +243,7 @@ export class Persona {
   }
   cara(dt) { // parpadeo, mirada y boca al hablar
     this.pa -= dt; if (this.pa < 0) this.pa = 1.8 + Math.random() * 3.6; const c = this.pa < 0.16 ? 1 - Math.abs(this.pa - 0.08) / 0.08 : 0; this.mx = this.mx || 0; if (Math.random() < dt * 0.5) this.mx = (Math.random() - 0.5) * 0.3; this.mxx = (this.mxx || 0) + (this.mx - (this.mxx || 0)) * Math.min(1, dt * 18); for (const s of 'LR') { this.hu('ojo' + s, qa.setFromEuler(EU.set(0, this.mxx, 0))); this.hu('par' + s, qa.setFromAxisAngle(X, c * 0.5)); } this.hu('boca', qa.setFromAxisAngle(X, 0.13 * this.hab * (0.55 + 0.45 * Math.sin(this.t * 19)))); }
-  luz(k) { for (const m of this.mallas) if (m.material.userData.u?.kL) m.material.userData.u.kL.value = k; }
+  luz(k) { for (const m of this.mallas) { const u = m.material.userData.u; if (u?.kL) u.kL.value = k; if (u?.rel) u.rel.value = 0.22; } }
   quita() { for (const m of this.mallas) { m.material.dispose(); if (m.userData.geo) m.geometry.dispose(); } this.sk?.dispose(); this.g.removeFromParent(); }
 }
 const UNOM = new THREE.Matrix4();
