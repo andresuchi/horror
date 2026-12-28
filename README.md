@@ -20,7 +20,7 @@ Los puzles, las llaves y los objetos cambian de sitio en cada partida. Si sales,
 
 La criatura ve mal, pero oye cada paso. No se la puede matar. Si te agarra, pulsa **E** 10 veces en 5 segundos para soltarte: se queda aturdida 3 segundos. Si no llegas, te mata. A veces está justo detrás de la puerta que abres. En los pasillos hay **rejas**: ciérralas con **E** para frenarla. Da la vuelta si puede, o las golpea hasta romperlas.
 
-Para ir directos al hospital, quien crea la partida puede marcar *Empezar en el hospital, sin la casa* en los ajustes.
+Quien juega solo o crea la sala elige por qué capítulo empezar: la casa, el hospital, la planta 2, el sótano o la salida.
 
 **Aviso:** sustos fuertes, luces parpadeantes y sangre. No apto para personas con epilepsia fotosensible.
 
