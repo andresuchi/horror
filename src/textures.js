@@ -140,3 +140,4 @@ export function foto(g, k, w, h) {
   g.fillStyle = 'rgba(255,240,200,.05)'; for (let i = 0; i < 500; i++) g.fillRect(Math.random() * w, Math.random() * h, 2 * u, 2 * u); L('#d8ceb0', 16); g.strokeRect(0, 0, w, h);
 }
 export const fotoTex = (k) => canvas(400, 300, (g) => foto(g, k, 400, 300));
+let teT = null; export const telaTex = () => (teT ||= TELA()); let TELA = null; export const ponTela = (f) => (TELA = f);

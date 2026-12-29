@@ -1,10 +1,11 @@
 // Plantas nuevas del hospital: la planta 2 (maternidad y niños) y el sótano, con los objetos de sus misiones.
 import * as THREE from 'three';
 import * as TX from './textures.js';
+import { PM, XLIFT, buildPisos } from './pisos.js';
 
 const PI = Math.PI, H2 = PI / 2, HIERRO = 0xbdb9ae, ROJO = 0xb8241a;
 export const P2 = 126, SO = 192;
-export const LIFT = [{ z: 0, n: 'PLANTA BAJA', c: '0' }, { z: P2, n: 'PLANTA 2', c: '2' }, { z: SO, n: 'SÓTANO', c: '−1' }];
+export const LIFT = [{ z: 0, n: 'PLANTA BAJA', c: '0' }, { z: P2, n: 'PLANTA 2', c: '2' }, { z: SO, n: 'SÓTANO', c: '−1' }, ...XLIFT];
 export const PMAP = [
   '##################',
   // --- planta 2
@@ -24,7 +25,7 @@ const PST = {
 export const pst = (q, z) => (q === '.' || q === 'L' ? (z < 170 ? PST.p : PST.s) : PST[q] || PST['#']);
 
 // las misiones, por orden; `piso`: en qué planta se hacen (4 planta 2, 5 sótano)
-export const MIS = ['sube', 'tarjeta', 'muneca', 'cuna', 'cajas', 'panel', 'baja', 'valvulas', 'frascos', 'fotos', 'quemar', 'salir'], PISO = [4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 0];
+export const MIS = ['sube', 'tarjeta', 'muneca', 'cuna', 'cajas', 'panel', ...PM.map((p) => p[0]), 'baja', 'valvulas', 'frascos', 'fotos', 'quemar', 'salir'], PISO = [4, 4, 4, 4, 4, 4, ...PM.map((p) => p[1] + 4), 5, 5, 5, 5, 5, 0];
 export const PIEZAS = ['la cabeza', 'el cuerpo', 'un brazo', 'el otro brazo', 'las piernas'], TINTAS = ['rojo', 'verde', 'azul'];
 export const FOTOS = [
   ['Foto 1', 'Una enfermera joven sonríe en la puerta del hospital. Por detrás pone: «Clara, primer día. 1961».'],
@@ -136,7 +137,7 @@ export function buildFloors(K) {
   F.uP = use('valvulas', 3, 0, 1.45, 0, 'Regular la presión del gas', 7, 0, { pz: 21 });
   F.frascos = [0xc8281c, 0x2fa048, 0x2f6ad0].map((c, i) => { const g = ve(dyn(() => { sph('plain', 0, 0.075, 0, 0.07, c); cyl('plain', 0, 0.165, 0, 0.02, 0.09, 0xb8c8c8, null, 0.024, 14); cyl('wood', 0, 0.218, 0, 0.022, 0.03, 0x9a7a54); cyl('plain', 0, 0.006, 0, 0.05, 0.012, c); }, ...B), null, ['frascos', i]); return { g, u: use('frascos', i, 0, 0, 0, `Coger el frasco ${TINTAS[i]}`) }; }); F.uB = use('frascos', 3, 0, 1.45, 0, 'Mezclar el sedante', 7, 0, { pz: 22 });
   F.fotos = [0, 1, 2, 3].map((i) => { const o = ve(mesh(new THREE.PlaneGeometry(0.2, 0.15).rotateX(-H2), new THREE.MeshStandardMaterial({ map: TX.fotoTex(i), roughness: 0.55, emissive: 0x2a2010 }), B[0], 0, B[1]), null, ['fotos', i]); o.receiveShadow = true; return { g: o, u: use('fotos', i, 0, 0, 0, 'Coger la foto', 0, 0, { foto: i }) }; }); use('quemar', 0, 46, 1.25, SO + 2.5, 'Quemar las fotos', 0, 2.2);
-  return F;
+  buildPisos(K, F, MIS); return F;
 }
 // la pizarra de la escuela: cuentas y, cuando toca, el número de la cuna
 export function pizarra(b, n) {
