@@ -190,7 +190,7 @@ const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3
 const base = (M, u, h) => { v4.copy(h).addScaledVector(u, -h.dot(u)).normalize(); v5.crossVectors(u, v4); return M.makeBasis(u, v4, v5); };
 const lerp = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sua = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // el Protanto: cuerpo de caja con tapa, tres pinchos delante, brazos y piernas de bloque
-const PA = 0.8, PH = 0.98, PF = 0.66; let GC = null;
+export const CUBO = { PH: 0.98, PF: 0.66 }; const PA = 0.8, PH = 0.98, PF = 0.66; let GC = null;
 function caraTx(tapa, cara) { // en grises: el color lo pone cada uno
   const c = document.createElement('canvas'); c.width = 512; c.height = cara ? 640 : 512; const g = c.getContext('2d'), w = 512, h = c.height, q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#fff'); q.addColorStop(0.55, '#f2f2f2'); q.addColorStop(1, '#8a837c'); g.fillStyle = q; g.fillRect(0, 0, w, h); const e = g.createRadialGradient(w * 0.42, h * 0.36, 60, w / 2, h / 2, w * 0.85); e.addColorStop(0, 'rgba(255,255,255,.35)'); e.addColorStop(1, 'rgba(70,40,20,.42)'); g.fillStyle = e; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(60,30,10,.06)'; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 1.5); }
